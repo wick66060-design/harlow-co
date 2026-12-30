@@ -301,7 +301,7 @@ async function api(path, body) {
   const res = await HarlowAPI_FETCH(path, body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
-  if (res.status === 401) { location.href = 'login.html'; throw new Error('Signed out'); }
+  if (res.status === 401) { location.href = 'admin-login.html'; throw new Error('Signed out'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
@@ -756,10 +756,10 @@ async function openStylistProfile(id) {
 $('#profile-modal').addEventListener('click', e => { if (e.target.hasAttribute('data-pclose')) $('#profile-modal').hidden = true; });
 
 /* ---------------------------------------------------------------- boot */
-$('#logout').onclick = async () => { await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = 'login.html'; };
+$('#logout').onclick = async () => { await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = 'admin-login.html'; };
 (async function boot() {
   const me = await api('/api/me');
-  if (!me.user || me.user.role !== 'admin') { location.href = 'login.html'; return; }
+  if (!me.user || me.user.role !== 'admin') { location.href = 'admin-login.html'; return; }
   $('#who').textContent = me.user.username;
   loadOverview(); loadBookings();
 })().catch(e => { if (e.message !== 'Signed out') toast(e.message); });

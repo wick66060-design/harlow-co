@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Staff login — Harlow &amp; Co.</title>
+<title>Stylist login — Harlow &amp; Co.</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
   .login-aside { background-image: url('../assets/hero-chair.jpg'); }
@@ -20,21 +20,16 @@
       <a class="topbar__mark" href="../index.html">HARLOW <span>&amp;</span> CO.</a>
       <a href="../index.html">← Back to site</a>
     </div>
-    <span class="login-aside__kicker">Staff access · Since 2004</span>
+    <span class="login-aside__kicker">Stylist access · Since 2004</span>
     <h2>Set in <em>brass.</em><br>Run the room.</h2>
     <p>Today’s chair assignments, attendance QR, and the money coming through the door — all in one place.</p>
   </aside>
 
   <main class="login-main">
     <div class="login-card">
-      <div class="login-card__kicker">Harlow &amp; Co. · Staff</div>
-      <h1>Staff login</h1>
-      <p class="sub">Sign in to your stylist dashboard or the admin console.</p>
-
-      <div class="seg" id="seg">
-        <button type="button" class="is-on" data-role="stylist">Stylist</button>
-        <button type="button" data-role="admin">Admin</button>
-      </div>
+      <div class="login-card__kicker">Harlow &amp; Co. · Stylist</div>
+      <h1>Stylist login</h1>
+      <p class="sub">Sign in to your stylist dashboard.</p>
 
       <div class="alert alert--bad" id="err" hidden></div>
 
@@ -52,8 +47,7 @@
         <summary>Local demo logins</summary>
         <div class="details__body">
           <p class="demo-note" id="demo-note" style="margin-top:0;border:0;padding:0">
-            Stylist: <code>a / 1234</code> (also <code>b / 1234</code>, <code>c / 1234</code>) ·
-            Admin: <code>admin / passwordadmin</code>. Replace these defaults before exposing the server publicly.
+            Stylist: <code>a / 1234</code> (also <code>b / 1234</code>, <code>c / 1234</code>). Replace these defaults before exposing the server publicly.
           </p>
         </div>
       </details>
@@ -72,13 +66,7 @@ function toast(msg) {
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('is-on'), 3400);
 }
 let role = 'stylist';
-$('#seg').addEventListener('click', e => {
-  const b = e.target.closest('[data-role]'); if (!b) return;
-  role = b.dataset.role;
-  [...$('#seg').children].forEach(x => x.classList.toggle('is-on', x === b));
-  $('#username').placeholder = role === 'admin' ? 'admin' : 'a';
-  $('#err').hidden = true;
-});
+$('#username').placeholder = 'a';
 
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();

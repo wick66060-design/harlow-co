@@ -914,7 +914,8 @@ class Handler(BaseHTTPRequestHandler):
 
         routes = {
             "/customer": lambda: self._html_file(WEB / "customer.html"),
-            "/login": lambda: self._html_file(WEB / "login.html"),
+            "/stylist-login": lambda: self._html_file(WEB / "stylist-login.html"),
+            "/admin-login": lambda: self._html_file(WEB / "admin-login.html"),
             "/stylist": lambda: self._html_file(WEB / "stylist.html"),
             "/admin": lambda: self._html_file(WEB / "admin.html"),
         }
@@ -1858,7 +1859,7 @@ def run():
     init_db()
     httpd = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     print(f"Harlow & Co. server on http://127.0.0.1:{PORT}  "
-          f"(admin: /admin, stylist: /login, booking: /book)")
+          f"(admin: /admin-login, stylist: /stylist-login, booking: /customer)")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

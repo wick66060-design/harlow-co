@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin login — Harlow &amp; Co.</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+  .login-aside { background-image: url('../assets/hero-chair.jpg'); }
+</style>
+</head>
+<body>
+<div class="login-page">
+  <aside class="login-aside">
+    <div class="login-aside__top">
+      <a class="topbar__mark" href="../index.html">HARLOW <span>&amp;</span> CO.</a>
+      <a href="../index.html">← Back to site</a>
+    </div>
+    <span class="login-aside__kicker">Admin access · Since 2004</span>
+    <h2>Run the <em>room.</em><br>See every chair.</h2>
+    <p>Attendance registers, stylist profiles and live dashboards — all in one place.</p>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-card">
+      <div class="login-card__kicker">Harlow &amp; Co. · Admin</div>
+      <h1>Admin login</h1>
+      <p class="sub">Sign in to the admin console.</p>
+
+      <div class="alert alert--bad" id="err" hidden></div>
+
+      <form id="form" autocomplete="on">
+        <label class="field"><span>Username</span>
+          <input type="text" id="username" autocomplete="username" placeholder="admin" required>
+        </label>
+        <label class="field"><span>Password</span>
+          <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" required>
+        </label>
+        <button class="btn" type="submit" id="submit" style="width:100%">Sign in</button>
+      </form>
+
+      <details class="details" style="margin-top:22px;text-align:left">
+        <summary>Local demo logins</summary>
+        <div class="details__body">
+          <p class="demo-note" id="demo-note" style="margin-top:0;border:0;padding:0">
+            Admin: <code>admin / passwordadmin</code>. Replace these defaults before exposing the server publicly.
+          </p>
+        </div>
+      </details>
+
+      <p class="hint" style="text-align:center;margin-top:18px"><a href="../index.html">← Back to the site</a> · <a href="customer.html">Book an appointment</a></p>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script src="api.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('is-on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('is-on'), 3400);
+}
+let role = 'admin';
+$('#username').placeholder = 'admin';
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#submit');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  $('#err').hidden = true;
+  try {
+    const res = await HarlowAPI_FETCH('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, username: $('#username').value.trim(), password: $('#password').value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    toast(`Welcome back, ${data.name}`);
+    const target = data.redirect === '/stylist' ? 'stylist.html' : data.redirect === '/admin' ? 'admin.html' : data.redirect;
+    setTimeout(() => location.href = target, 350);
+  } catch (err) {
+    $('#err').textContent = err.message;
+    $('#err').hidden = false;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+});
+</script>
+</body>
+</html>

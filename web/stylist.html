@@ -220,7 +220,7 @@ async function api(path, body) {
   const res = await HarlowAPI_FETCH(path, body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
-  if (res.status === 401) { location.href = 'login.html'; throw new Error('Signed out'); }
+  if (res.status === 401) { location.href = 'stylist-login.html'; throw new Error('Signed out'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
@@ -228,7 +228,7 @@ async function api(path, body) {
 
 async function load() {
   const me = await api('/api/me');
-  if (!me.user || me.user.role !== 'stylist') { location.href = 'login.html'; return; }
+  if (!me.user || me.user.role !== 'stylist') { location.href = 'stylist-login.html'; return; }
   $('#who').textContent = me.user.name;
   $('#dash-title').textContent = `${me.user.name}’s day`;
 
@@ -514,7 +514,7 @@ $('#cust-scan-btn').onclick = async () => {
   } catch (e) { toast('Camera unavailable: ' + e.message); stopCustomerScan(); }
 };
 
-$('#logout').onclick = async () => { stopCustomerScan(); await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = 'login.html'; };
+$('#logout').onclick = async () => { stopCustomerScan(); await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = 'stylist-login.html'; };
 load().catch(e => { if (e.message !== 'Signed out') toast(e.message); });
 </script>
 </body>
