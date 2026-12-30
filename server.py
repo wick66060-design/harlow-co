@@ -845,8 +845,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _html_file(self, path: Path, status=200):
         data = path.read_bytes()
-        # Clean routes like /customer serve web/customer.html from /, so relative assets
-        # need a base pointing at /web/ (while /web/customer.html stays unchanged).
+        # Clean routes like /customer serve customer/index.html from /, so relative assets
+        # need a base pointing at /web/ (while /web/*.js and /web/*.css stay unchanged).
         route = urlparse(self.path).path
         if path.parent == WEB and "/" not in route.lstrip("/"):
             data = data.replace(b"<head>", b'<head><base href="/web/">', 1)
@@ -913,11 +913,11 @@ class Handler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
 
         routes = {
-            "/customer": lambda: self._html_file(WEB / "customer.html"),
-            "/stylist-login": lambda: self._html_file(WEB / "stylist-login.html"),
-            "/admin-login": lambda: self._html_file(WEB / "admin-login.html"),
-            "/stylist": lambda: self._html_file(WEB / "stylist.html"),
-            "/admin": lambda: self._html_file(WEB / "admin.html"),
+            "/customer": lambda: self._html_file(ROOT / "customer" / "index.html"),
+            "/stylist": lambda: self._html_file(ROOT / "stylist" / "index.html"),
+            "/admin": lambda: self._html_file(ROOT / "admin" / "index.html"),
+            "/stylist-login": lambda: self._html_file(ROOT / "stylist" / "stylist-login.html"),
+            "/admin-login": lambda: self._html_file(ROOT / "admin" / "admin-login.html"),
         }
         if path in routes:
             try:

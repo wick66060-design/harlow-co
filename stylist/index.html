@@ -8,16 +8,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="../web/app.css">
 </head>
 <body>
 <header class="topbar">
   <a class="topbar__mark" href="../index.html">HARLOW <span>&amp;</span> CO.</a>
   <span class="topbar__role">Stylist</span>
   <nav class="topbar__nav" aria-label="Site navigation">
-    <a class="topbar__link is-on" href="stylist.html">My day</a>
+    <a class="topbar__link is-on" href="index.html">My day</a>
     <a class="topbar__link" href="#profile">My profile</a>
-    <a class="topbar__link" href="customer.html">Booking</a>
     <a class="topbar__link" href="../index.html">Home</a>
   </nav>
   <span class="topbar__spacer"></span>
@@ -192,13 +191,13 @@
 </main>
 
 <footer class="app-foot">
-  <a href="../index.html">Harlow &amp; Co. home</a><span>·</span><a href="customer.html">Booking page</a>
+  <a href="../index.html">Harlow &amp; Co. home</a>
 </footer>
 <div id="toast"></div>
 
-<script src="api.js"></script>
-<script src="vendor/qrcode.js"></script>
-<script src="vendor/jsQR.js"></script>
+<script src="../web/api.js"></script>
+<script src="../web/vendor/qrcode.js"></script>
+<script src="../web/vendor/jsQR.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -220,7 +219,7 @@ async function api(path, body) {
   const res = await HarlowAPI_FETCH(path, body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
-  if (res.status === 401) { location.href = 'stylist-login.html'; throw new Error('Signed out'); }
+  if (res.status === 401) { location.href = '/stylist-login'; throw new Error('Signed out'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
@@ -228,7 +227,7 @@ async function api(path, body) {
 
 async function load() {
   const me = await api('/api/me');
-  if (!me.user || me.user.role !== 'stylist') { location.href = 'stylist-login.html'; return; }
+  if (!me.user || me.user.role !== 'stylist') { location.href = '/stylist-login'; return; }
   $('#who').textContent = me.user.name;
   $('#dash-title').textContent = `${me.user.name}’s day`;
 
@@ -514,7 +513,7 @@ $('#cust-scan-btn').onclick = async () => {
   } catch (e) { toast('Camera unavailable: ' + e.message); stopCustomerScan(); }
 };
 
-$('#logout').onclick = async () => { stopCustomerScan(); await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = 'stylist-login.html'; };
+$('#logout').onclick = async () => { stopCustomerScan(); await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = '/stylist-login'; };
 load().catch(e => { if (e.message !== 'Signed out') toast(e.message); });
 </script>
 </body>

@@ -17,7 +17,7 @@
       <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
         <span></span><span></span><span></span>
       </button>
-      <a href="web/customer.html" class="nav__book">BOOK NOW</a>
+      <a href="customer/index.html" class="nav__book">BOOK NOW</a>
     </div>
     <a href="#top" class="nav__wordmark" data-scroll="top">HARLOW &amp; CO.</a>
   </nav>
@@ -64,7 +64,7 @@
       <div class="payoff" id="payoff">
         <p class="payoff__line">Your chair is ready.</p>
         <div class="payoff__buttons">
-          <button class="btn btn--brass" type="button" onclick="location.href='web/customer.html'">BOOK NOW</button>
+          <button class="btn btn--brass" type="button" onclick="location.href='customer/index.html'">BOOK NOW</button>
           <button class="btn btn--ghost" type="button" data-scroll="prices">SEE PRICES</button>
           <button class="btn btn--ghost" type="button" data-scroll="story">OUR STORY</button>
         </div>
@@ -78,7 +78,7 @@
         <span class="reveal story__label" style="--delay:0s">Our story</span>
         <h1 class="reveal story__headline" id="story-headline" style="--delay:.06s"><span>20 years,</span><span>set in</span><span>brass.</span></h1>
         <p class="reveal story__body" style="--delay:.12s">Since 2004, Harlow &amp; Co. has been a sanctuary for modern hair artistry — precision cuts, luminous colour, and restorative styling. Built on craft, calm, and timeless elegance, we keep things simple: extraordinary hair, effortlessly worn.</p>
-        <button class="reveal btn btn--ink" type="button" onclick="location.href='web/customer.html'" style="--delay:.18s">BOOK NOW</button>
+        <button class="reveal btn btn--ink" type="button" onclick="location.href='customer/index.html'" style="--delay:.18s">BOOK NOW</button>
       </div>
       <div class="story__media reveal" id="story-media" style="--delay:.1s">
         <img src="assets/story.jpg" alt="Macro black-and-white close-up of a stylist precision-cutting hair with shears">
@@ -114,7 +114,7 @@
           <span class="team__label">The people behind the chair</span>
           <h2 class="team__headline" id="team-headline">MEET OUR STYLISTS.</h2>
         </div>
-        <a href="web/customer.html" class="btn btn--ink">BOOK A CHAIR</a>
+        <a href="customer/index.html" class="btn btn--ink">BOOK A CHAIR</a>
       </div>
       <div class="team__grid" id="team-grid"></div>
     </section>
@@ -123,7 +123,7 @@
       <div class="prices__inner">
         <div class="prices__header">
           <h2 class="reveal prices__headline" id="prices-headline" style="--delay:0s">SEE OUR PRICE LIST.</h2>
-          <button class="reveal btn btn--ink" type="button" onclick="location.href='web/customer.html'" style="--delay:.08s">BOOK NOW</button>
+          <button class="reveal btn btn--ink" type="button" onclick="location.href='customer/index.html'" style="--delay:.08s">BOOK NOW</button>
         </div>
         <div class="prices__grid">
           <div class="calc" data-total="285" data-tier="STYLIST">
@@ -226,8 +226,8 @@
   <footer class="site-foot">
     <a class="site-foot__mark" href="index.html">HARLOW <span>&amp;</span> CO.</a>
     <nav class="site-foot__links" aria-label="App links">
-      <a href="web/customer.html">Book a chair</a>
-      <a href="web/admin.html">Admin console</a>
+      <a href="customer/index.html">Book a chair</a>
+      <a href="admin/index.html">Admin console</a>
     </nav>
   </footer>
 
@@ -254,7 +254,7 @@
           <h3 class="team__name">${esc(s.name)}</h3>
           ${s.specialty ? `<p class="team__specialty">${esc(s.specialty)}</p>` : ''}
           ${s.bio ? `<p class="team__bio">${esc(s.bio)}</p>` : ''}
-          <a class="team__link" href="web/customer.html?stylist=${s.id}">Book with ${esc(s.name.split(' ')[0])} →</a>
+          <a class="team__link" href="customer/index.html?stylist=${s.id}">Book with ${esc(s.name.split(' ')[0])} →</a>
         </article>`).join('');
       section.hidden = false;
     } catch { section.hidden = true; }

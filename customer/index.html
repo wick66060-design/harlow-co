@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="../web/app.css">
 </head>
 <body>
 <header class="topbar">
   <a class="topbar__mark" href="../index.html">HARLOW <span>&amp;</span> CO.</a>
   <span class="topbar__role">Booking</span>
   <nav class="topbar__nav" aria-label="Site navigation">
-    <a class="topbar__link is-on" href="customer.html">Book</a>
+    <a class="topbar__link is-on" href="index.html">Book</a>
     <a class="topbar__link" href="../index.html">Home</a>
   </nav>
   <span class="topbar__spacer"></span>
@@ -146,7 +146,7 @@
       </div>
     </div>
     <div class="btn-row" style="justify-content:center;margin-top:22px">
-      <a class="btn btn--ghost" href="customer.html">Book another appointment</a>
+      <a class="btn btn--ghost" href="index.html">Book another appointment</a>
       <a class="btn" href="../index.html">Back to site</a>
     </div>
   </section>
@@ -165,12 +165,12 @@
 </main>
 
 <footer class="app-foot">
-  <a href="../index.html">Harlow &amp; Co. home</a><span>·</span><a href="customer.html">Book again</a>
+  <a href="../index.html">Harlow &amp; Co. home</a><span>·</span><a href="index.html">Book again</a>
 </footer>
 <div id="toast"></div>
 
-<script src="api.js"></script>
-<script src="vendor/qrcode.js"></script>
+<script src="../web/api.js"></script>
+<script src="../web/vendor/qrcode.js"></script>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
