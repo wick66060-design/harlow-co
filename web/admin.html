@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Harlow &amp; Co.</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="topbar__mark" href="../index.html">HARLOW <span>&amp;</span> CO.</a>
+  <span class="topbar__role">Admin</span>
+  <nav class="topbar__nav" aria-label="Site navigation">
+    <a class="topbar__link is-on" href="admin.html">Dashboard</a>
+    <a class="topbar__link" href="customer.html">Booking</a>
+    <a class="topbar__link" href="login.html">Staff login</a>
+    <a class="topbar__link" href="../index.html">Home</a>
+  </nav>
+  <span class="topbar__spacer"></span>
+  <span class="topbar__user" id="who">…</span>
+  <button class="topbar__link" id="logout">Log out</button>
+</header>
+
+<div class="app-hero" style="background-image:url('../assets/hero-street.jpg')">
+  <div class="app-hero__inner">
+    <span class="app-hero__kicker">Admin console · Harlow &amp; Co.</span>
+    <h1>Salon <em>control.</em></h1>
+    <p>Customers, money, payments and stylist attendance — everything at Harlow &amp; Co. in one place.</p>
+    <div class="app-hero__meta">
+      <a class="btn btn--brass" href="customer.html">Open booking page</a>
+      <button class="btn btn--ghost" id="refresh">Refresh data</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="tabs" id="tabs" style="margin-top:28px">
+    <button class="tab is-active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="bookings">Bookings &amp; payments</button>
+    <button class="tab" data-tab="customers">Customers</button>
+    <button class="tab" data-tab="attendance">Attendance &amp; QR</button>
+    <button class="tab" data-tab="stylists">Stylists</button>
+  </div>
+
+  <!-- ------------------------------------------------------------ overview -->
+  <section data-pane="overview">
+    <div class="grid grid--4">
+      <div class="card"><div class="card__label">Revenue (verified)</div><div class="kpi__value kpi__value--brass" id="k-rev">ETB 0</div><div class="kpi__note">Confirmed Telebirr payments</div></div>
+      <div class="card"><div class="card__label">Bookings today</div><div class="kpi__value" id="k-today">0</div><div class="kpi__note" id="k-today-note"></div></div>
+      <div class="card"><div class="card__label">Needs attention</div><div class="kpi__value" id="k-pending">0</div><div class="kpi__note">Receipts awaiting review</div></div>
+      <div class="card"><div class="card__label">Customers</div><div class="kpi__value" id="k-customers">0</div><div class="kpi__note">Ever booked with us</div></div>
+    </div>
+
+    <div class="grid grid--2" style="margin-top:18px">
+      <div class="card">
+        <div class="card__label">Revenue — last 14 days (ETB)</div>
+        <div class="bars" id="chart-days"></div>
+      </div>
+      <div class="card">
+        <div class="card__label">Bookings by status</div>
+        <div class="hbars" id="chart-status"></div>
+        <div class="card__label" style="margin-top:24px">Revenue by service</div>
+        <div class="hbars" id="chart-service"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="card__label">Stylist performance</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Stylist</th><th>Tier</th><th class="num">Bookings</th><th class="num">Revenue</th><th class="num">Days present</th></tr></thead>
+          <tbody id="stylist-perf"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ bookings -->
+  <section data-pane="bookings" hidden>
+    <div class="btn-row" style="margin-bottom:16px" id="status-filters">
+      <button class="btn btn--sm btn--ghost is-on" data-status="">All</button>
+      <button class="btn btn--sm btn--ghost" data-status="awaiting_receipt">Awaiting receipt</button>
+      <button class="btn btn--sm btn--ghost" data-status="review">In review</button>
+      <button class="btn btn--sm btn--ghost" data-status="confirmed">Confirmed</button>
+      <button class="btn btn--sm btn--ghost" data-status="completed">Completed</button>
+      <button class="btn btn--sm btn--ghost" data-status="rejected">Rejected</button>
+    </div>
+    <div class="card card--flat" style="padding:0">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>When</th><th>Ref</th><th>Customer</th><th>Stylist</th><th>Services</th><th class="num">Total</th><th>Payment</th><th></th></tr></thead>
+          <tbody id="book-body"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ customers -->
+  <section data-pane="customers" hidden>
+    <div class="card card--flat" style="padding:0">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Customer</th><th>Phone</th><th>Email</th><th class="num">Visits</th><th class="num">Lifetime spend</th><th>Last visit</th><th>Since</th></tr></thead>
+          <tbody id="cust-body"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ attendance -->
+  <section data-pane="attendance" hidden>
+    <div class="grid grid--3">
+      <div class="card"><div class="card__label">Present today</div><div class="kpi__value" id="ak-present">0</div><div class="kpi__note" id="ak-present-note">of 0 stylists</div></div>
+      <div class="card"><div class="card__label">Attendance rate · 14 days</div><div class="kpi__value kpi__value--brass" id="ak-rate">0%</div><div class="kpi__note">Stylist-days attended</div></div>
+      <div class="card"><div class="card__label">Hours logged · 14 days</div><div class="kpi__value" id="ak-hours">0 h</div><div class="kpi__note">Completed shifts</div></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="cal-head">
+        <div>
+          <div class="card__label" style="margin-bottom:4px">Attendance calendar</div>
+          <div class="cal-title" id="att-cal-title">…</div>
+        </div>
+        <div class="cal-nav">
+          <select id="att-cal-stylist" style="width:auto;min-width:165px;padding:8px 11px;font-size:13px"></select>
+          <button class="btn btn--ghost btn--sm" id="att-cal-prev" aria-label="Previous month">‹</button>
+          <button class="btn btn--ghost btn--sm" id="att-cal-today">This month</button>
+          <button class="btn btn--ghost btn--sm" id="att-cal-next" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="cal-grid" id="att-cal"><div class="empty">Loading…</div></div>
+      <div class="cal-foot">
+        <span id="att-cal-note"></span>
+        <span class="cal-key"><i class="cal-legend cal-legend--ok">✓</i> Present <i class="cal-legend cal-legend--in">…</i> Checked in</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="cal-head">
+        <div>
+          <div class="card__label" style="margin-bottom:4px">Record attendance</div>
+          <div style="font-size:14px;color:#6a6f7b">Scan a stylist's QR, or tick them in by name.</div>
+        </div>
+        <div class="switch" id="rec-switch">
+          <button type="button" class="is-on" data-rec="scan">Scan QR</button>
+          <button type="button" data-rec="manual">By name</button>
+        </div>
+      </div>
+
+      <div data-rec-pane="scan">
+        <p class="hint" style="margin:0 0 12px">Point the camera at the QR on the stylist's dashboard — valid for today only.</p>
+        <video id="scan-video" autoplay playsinline muted hidden></video>
+        <canvas id="scan-canvas"></canvas>
+        <div class="btn-row">
+          <button class="btn btn--sm" id="scan-btn">Start camera</button>
+        </div>
+        <label class="field" style="margin-top:14px;max-width:520px"><span>Or paste the QR code</span>
+          <input type="text" id="manual-code" placeholder="HARLOW|ATT|…">
+        </label>
+        <div class="btn-row"><button class="btn btn--brass btn--sm" id="manual-btn">Record attendance</button></div>
+      </div>
+
+      <div data-rec-pane="manual" hidden>
+        <label class="field" style="max-width:320px"><span>Stylist</span><select id="att-stylist"></select></label>
+        <div class="btn-row"><button class="btn btn--sm" id="att-btn">Toggle check-in / check-out</button></div>
+        <p class="hint">First press checks in, second press checks out for today.</p>
+      </div>
+
+      <div class="alert alert--ok" id="scan-ok" hidden style="margin:16px 0 0"></div>
+      <div class="alert alert--bad" id="scan-err" hidden style="margin:16px 0 0"></div>
+    </div>
+
+    <details class="details details--card" id="register-details">
+      <summary>Attendance register</summary>
+      <div class="details__body" style="padding:0">
+        <div style="padding:0 0 12px;display:flex;justify-content:flex-end">
+          <input type="date" id="att-date" style="max-width:200px">
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Stylist</th><th>Tier</th><th>Check-in</th><th>Check-out</th><th>Method</th><th class="num">Hours</th></tr></thead>
+            <tbody id="att-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <details class="details details--card" id="insights-details">
+      <summary>Attendance insights</summary>
+      <div class="details__body">
+        <div class="grid grid--2">
+          <div class="card">
+            <div class="card__label">Daily attendance — last 14 days</div>
+            <div class="bars" id="att-chart-days" style="height:168px"></div>
+            <p class="hint">Stylists checked in each day, out of the active roster.</p>
+          </div>
+          <div class="card">
+            <div class="card__label">Today's roster</div>
+            <div class="att-today">
+              <div class="att-ring" id="att-ring"><div class="att-ring__center"><b id="att-ring-val">0%</b><span>present</span></div></div>
+              <div class="att-legend" id="att-legend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <div class="card__label">Days present by stylist — last 14 days</div>
+          <div class="hbars" id="att-stylist-bars"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ------------------------------------------------------------ stylists -->
+  <section data-pane="stylists" hidden>
+    <div class="grid grid--2">
+      <div class="card">
+        <div class="card__label">Add a stylist</div>
+        <label class="field"><span>Full name</span><input type="text" id="s-name" placeholder="Liya Tadesse"></label>
+        <div class="form-row">
+          <label class="field"><span>Username</span><input type="text" id="s-user" placeholder="liya"></label>
+          <label class="field"><span>Initial password</span><input type="text" id="s-pass" value="1234"></label>
+        </div>
+        <div class="form-row">
+          <label class="field"><span>Tier</span><select id="s-tier"></select></label>
+          <label class="field"><span>Phone</span><input type="tel" id="s-phone" placeholder="0911 22 33 44"></label>
+        </div>
+        <button class="btn" id="s-add">Add stylist</button>
+      </div>
+
+      <div class="card">
+        <div class="card__label">Stylist profiles</div>
+        <p style="font-size:14px;color:#5c616c;margin-top:0">
+          Open any stylist's profile to see their photo, bio, specialties, contact details and performance — and update it from one place.
+          Stylists can edit their own bio, photo and contact details from their dashboard.
+        </p>
+        <p class="hint">Each stylist also has a daily attendance QR for front-desk check-in; customers get a booking pass QR after payment is confirmed.</p>
+      </div>
+    </div>
+
+    <div class="card card--flat" style="padding:0;margin-top:18px">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Stylist</th><th>Username</th><th>Tier</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+          <tbody id="s-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- stylist profile modal -->
+<div class="modal" id="profile-modal" hidden>
+  <div class="modal__bg" data-pclose></div>
+  <div class="modal__panel">
+    <button class="modal__close" data-pclose>×</button>
+    <div id="profile-host"></div>
+  </div>
+</div>
+
+<!-- receipt modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__bg" data-close></div>
+  <div class="modal__panel">
+    <button class="modal__close" data-close>×</button>
+    <div id="modal-host"></div>
+  </div>
+</div>
+
+<footer class="app-foot">
+  <a href="../index.html">Harlow &amp; Co. home</a><span>·</span><a href="customer.html">Booking page</a><span>·</span><a href="login.html">Staff login</a>
+</footer>
+<div id="toast"></div>
+
+<script src="api.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const money = n => 'ETB ' + Number(n).toLocaleString('en-US');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const badge = s => ({
+  confirmed: '<span class="badge badge--ok">confirmed</span>',
+  completed: '<span class="badge">completed</span>',
+  awaiting_receipt: '<span class="badge badge--warn">awaiting receipt</span>',
+  review: '<span class="badge badge--warn">in review</span>',
+  rejected: '<span class="badge badge--bad">rejected</span>',
+  cancelled: '<span class="badge badge--bad">cancelled</span>',
+  verified: '<span class="badge badge--ok">verified</span>',
+  fake: '<span class="badge badge--bad">fake</span>',
+}[s] || `<span class="badge">${esc(s)}</span>`);
+
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('is-on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('is-on'), 3800);
+}
+async function api(path, body) {
+  const res = await HarlowAPI_FETCH(path, body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (res.status === 401) { location.href = 'login.html'; throw new Error('Signed out'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+/* ---------------------------------------------------------------- tabs */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  $$('.tab').forEach(t => t.classList.toggle('is-active', t === b));
+  $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+  if (b.dataset.tab === 'bookings') loadBookings();
+  if (b.dataset.tab === 'customers') loadCustomers();
+  if (b.dataset.tab === 'attendance') { loadAttendance(); loadAttendanceSummary(); loadAttendanceCalendar(); }
+  if (b.dataset.tab === 'stylists') loadStylists();
+});
+$('#refresh').onclick = () => { loadOverview(); loadBookings(); loadCustomers(); loadAttendance(); loadAttendanceSummary(); loadAttendanceCalendar(); loadStylists(); toast('Refreshed.'); };
+
+/* ---------------------------------------------------------------- overview */
+async function loadOverview() {
+  const d = await api('/api/admin/overview');
+  $('#k-rev').textContent = money(d.revenue);
+  $('#k-today').textContent = d.bookings_today;
+  $('#k-today-note').textContent = `${Object.keys(d.by_status).length} statuses in play`;
+  $('#k-pending').textContent = d.pending_receipts;
+  $('#k-customers').textContent = d.customers;
+
+  // daily bars
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const dt = new Date(); dt.setDate(dt.getDate() - i);
+    days.push({ key: dt.toISOString().slice(0, 10), label: dt.toLocaleDateString('en-US', { day: '2-digit', month: 'short' }), v: 0 });
+  }
+  d.by_day.forEach(r => { const m = days.find(x => x.key === r.day); if (m) m.v = r.s; });
+  const max = Math.max(1, ...days.map(x => x.v));
+  $('#chart-days').innerHTML = days.map(x => `
+    <div class="bar-col" title="${x.label}: ${money(x.v)}">
+      <span class="bar-col__val">${x.v ? (x.v >= 1000 ? (x.v / 1000).toFixed(1) + 'k' : x.v) : ''}</span>
+      <div class="bar" style="height:${Math.max(3, (x.v / max) * 120)}px"></div>
+      <span class="bar-col__lbl">${x.label.split(' ')[1]}</span>
+    </div>`).join('');
+
+  const statuses = Object.entries(d.by_status);
+  const sMax = Math.max(1, ...statuses.map(([, v]) => v));
+  $('#chart-status').innerHTML = statuses.length ? statuses.map(([k, v]) => `
+    <div><div class="hbar__top"><span>${esc(k).replace('_', ' ')}</span><b>${v}</b></div>
+    <div class="hbar__track"><div class="hbar__fill" style="width:${(v / sMax) * 100}%"></div></div></div>`).join('')
+    : '<div class="empty">No bookings yet.</div>';
+
+  const vMax = Math.max(1, ...d.by_service.map(x => x.s || 0));
+  $('#chart-service').innerHTML = d.by_service.length ? d.by_service.map(x => `
+    <div><div class="hbar__top"><span>${esc(x.name)}</span><b>${money(x.s || 0)}</b></div>
+    <div class="hbar__track"><div class="hbar__fill" style="width:${((x.s || 0) / vMax) * 100}%"></div></div></div>`).join('')
+    : '<div class="empty">No service revenue yet.</div>';
+
+  $('#stylist-perf').innerHTML = d.by_stylist.length ? d.by_stylist.map(s => `
+    <tr><td>${esc(s.name)}</td><td>${esc(s.tier || '—')}</td>
+    <td class="num">${s.bookings || 0}</td><td class="num">${money(s.revenue || 0)}</td>
+    <td class="num">${s.days_present || 0}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No stylists yet.</td></tr>';
+}
+
+/* ---------------------------------------------------------------- bookings */
+let statusFilter = '';
+$('#status-filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-status]'); if (!b) return;
+  statusFilter = b.dataset.status;
+  $$('#status-filters .btn').forEach(x => x.classList.toggle('is-on', x === b));
+  loadBookings();
+});
+
+async function loadBookings() {
+  const d = await api('/api/admin/bookings' + (statusFilter ? `?status=${statusFilter}` : ''));
+  $('#book-body').innerHTML = d.bookings.length ? d.bookings.map(b => `
+    <tr>
+      <td class="mono">${b.date}<br>${b.time}</td>
+      <td class="mono">${esc(b.ref)}</td>
+      <td>${esc(b.customer)}<br><span class="muted mono">${esc(b.phone)}</span></td>
+      <td>${esc(b.stylist)}<br><span class="muted">${esc(b.tier)}</span></td>
+      <td>${b.services.map(s => `${esc(s.name)} <span class="mono muted">${money(s.amount)}</span>`).join('<br>')}</td>
+      <td class="num">${money(b.total)}</td>
+      <td>${badge(b.status)}${b.payment_id ? `<br><button class="btn btn--sm btn--ghost" style="margin-top:6px" data-receipt="${b.payment_id}">View receipt</button>` : ''}</td>
+      <td><div class="btn-row" style="gap:6px">
+        ${['awaiting_receipt', 'review'].includes(b.status) ? `
+          <button class="btn btn--sm" data-act="approve" data-id="${b.id}">Approve</button>
+          <button class="btn btn--sm btn--danger" data-act="reject" data-id="${b.id}">Reject</button>` : ''}
+        ${['confirmed'].includes(b.status) ? `
+          <button class="btn btn--sm btn--ghost" data-act="complete" data-id="${b.id}">Complete</button>
+          <button class="btn btn--sm btn--ghost" data-act="reassign" data-id="${b.id}">Reassign</button>` : ''}
+        ${!['completed', 'cancelled', 'rejected'].includes(b.status) ? `
+          <button class="btn btn--sm btn--danger" data-act="cancel" data-id="${b.id}">Cancel</button>` : ''}
+      </div></td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty">No bookings match this filter.</td></tr>';
+
+  $$('#book-body [data-act]').forEach(btn => btn.onclick = async () => {
+    const act = btn.dataset.act, id = +btn.dataset.id;
+    let body = { booking_id: id, action: act };
+    if (act === 'reassign') {
+      const d2 = await api('/api/admin/stylists');
+      const pick = prompt('Reassign to which stylist?\n\n' + d2.stylists.map(s => `${s.id} — ${s.name} (${s.tier})`).join('\n'));
+      if (!pick) return;
+      body.stylist_id = parseInt(pick, 10);
+      if (!body.stylist_id) return toast('Enter a stylist id.');
+    } else if (!confirm(`${act.toUpperCase()} booking?`)) return;
+    try { const r = await api('/api/admin/bookings/action', body); toast(r.message); loadBookings(); loadOverview(); }
+    catch (e) { toast(e.message); }
+  });
+
+  $$('#book-body [data-receipt]').forEach(btn => btn.onclick = () => openReceipt(+btn.dataset.receipt));
+}
+
+async function openReceipt(paymentId) {
+  const meta = await api('/api/admin/payments/meta?id=' + paymentId);
+  const host = $('#modal-host');
+  host.innerHTML = `<h3>Receipt · payment #${meta.id}</h3>
+    <p class="mono muted">Trx ${esc(meta.trx_id)} · ${money(meta.amount)} · ${badge(meta.status)} ${badge(meta.verdict)}</p>
+    <img src="${HarlowAPI_URL(`/api/admin/payments/${meta.id}/receipt`)}" alt="Telebirr receipt" style="width:100%;border:1px solid var(--line);border-radius:4px;margin:12px 0">
+    <div class="card__label">Automated checks</div>
+    <div>${(meta.checks || []).map(c => `<div class="check check--${c.ok ? 'ok' : c.hard ? 'bad' : 'soft'}">
+      <span class="check__ico">${c.ok ? '✓' : c.hard ? '✕' : '!'}</span>
+      <span><span class="check__name">${esc(c.name)}</span><br><span class="check__detail">${esc(c.detail || '')}</span></span></div>`).join('') || '<div class="empty">No checks recorded.</div>'}</div>
+    ${meta.ocr_text ? `<div class="card__label" style="margin-top:16px">OCR text extracted from the image</div>
+      <pre style="white-space:pre-wrap;font-family:var(--mono);font-size:12px;background:#f6f4ef;padding:12px;border-radius:4px;max-height:180px;overflow:auto">${esc(meta.ocr_text.slice(0, 1500))}</pre>` : ''}
+    ${meta.note ? `<p class="hint">Note: ${esc(meta.note)}</p>` : ''}`;
+  $('#modal').hidden = false;
+}
+$('#modal').addEventListener('click', e => { if (e.target.hasAttribute('data-close')) $('#modal').hidden = true; });
+
+/* ---------------------------------------------------------------- customers */
+async function loadCustomers() {
+  const d = await api('/api/admin/customers');
+  $('#cust-body').innerHTML = d.customers.length ? d.customers.map(c => `
+    <tr>
+      <td>${esc(c.name)}</td><td class="mono">${esc(c.phone)}</td><td>${esc(c.email || '—')}</td>
+      <td class="num">${c.visits}</td><td class="num">${money(c.spend)}</td>
+      <td class="mono">${esc(c.last_visit || '—')}</td><td class="mono">${esc((c.created_at || '').slice(0, 10))}</td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">No customers yet — bookings will show up here.</td></tr>';
+}
+
+/* ---------------------------------------------------------------- attendance graphics */
+async function loadAttendanceSummary() {
+  const d = await api('/api/admin/attendance/summary?days=14');
+  $('#ak-present').textContent = `${d.present_today}/${d.total_stylists}`;
+  $('#ak-present-note').textContent = `${d.rate}% of the active roster today`;
+  $('#ak-rate').textContent = `${d.period_rate}%`;
+  $('#ak-hours').textContent = `${d.total_hours} h`;
+
+  // daily bars
+  const max = Math.max(1, d.total_stylists, ...d.daily.map(x => x.present));
+  $('#att-chart-days').innerHTML = d.daily.map(x => {
+    const label = x.date.slice(5);
+    return `<div class="bar-col att-bar-col" title="${x.date}: ${x.present} of ${x.total} present (${x.rate}%)">
+      <span class="bar-col__val">${x.present || ''}</span>
+      <div class="att-bar ${x.present ? 'is-out' : 'is-off'}" style="height:${x.present ? Math.max(8, (x.present / max) * 118) : 3}px"></div>
+      <span class="bar-col__lbl">${label}</span>
+    </div>`;
+  }).join('');
+
+  // today's donut + roster legend
+  $('#att-ring-val').textContent = `${d.rate}%`;
+  $('#att-ring').style.background = `conic-gradient(var(--ok) 0 ${d.rate}%, #e8e5dd ${d.rate}% 100%)`;
+  $('#att-legend').innerHTML = d.roster.map(r => `
+    <div class="att-legend__row">
+      <span class="att-dot att-dot--${r.state}"></span>
+      <span class="att-legend__name">${esc(r.name)}</span>
+      <span class="mono muted">${r.check_in ? `${esc(r.check_in)}${r.check_out ? ' → ' + esc(r.check_out) : ' → in'}` : 'absent'}</span>
+    </div>`).join('');
+
+  // per-stylist bars
+  const sMax = Math.max(1, ...d.stylists.map(s => s.days_present));
+  $('#att-stylist-bars').innerHTML = d.stylists.length ? d.stylists.map(s => `
+    <div><div class="hbar__top"><span>${esc(s.name)} <span class="muted">· ${esc(s.tier || '')}</span></span>
+      <b>${s.days_present}/${d.days} days (${s.rate}%) · ${s.hours} h</b></div>
+      <div class="hbar__track"><div class="hbar__fill" style="width:${(s.days_present / sMax) * 100}%"></div></div></div>`).join('')
+    : '<div class="empty">No active stylists.</div>';
+}
+
+/* ---------------------------------------------------------------- boxed attendance calendar */
+const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+let attCalMonth = monthKey(new Date());
+let attCalStylist = '';
+
+async function loadAttendanceCalendar(month = attCalMonth, stylistId = attCalStylist) {
+  const d = await api('/api/admin/attendance/calendar?month=' + encodeURIComponent(month));
+  attCalMonth = d.month;
+  const [y, m] = d.month.split('-').map(Number);
+  const label = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  $('#att-cal-title').textContent = label;
+  $('#att-cal-next').disabled = d.month >= monthKey(new Date());
+
+  const picker = $('#att-cal-stylist');
+  if (!picker.options.length) {
+    picker.innerHTML = '<option value="">All stylists</option>' +
+      d.stylists.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  }
+  picker.value = stylistId && d.stylists.some(s => String(s.id) === String(stylistId)) ? String(stylistId) : '';
+  attCalStylist = picker.value;
+  const only = attCalStylist;
+
+  let html = '';
+  for (let i = 0; i < d.offset; i++) html += '<div class="cal-box is-empty"></div>';
+  for (let day = 1; day <= d.days_in_month; day++) {
+    const date = `${d.month}-${String(day).padStart(2, '0')}`;
+    const daycells = d.cells[date] || {};
+    const marks = only ? (daycells[String(only)] ? [daycells[String(only)]] : []) : Object.values(daycells);
+    const cls = ['cal-box', only ? 'cal-box--personal' : 'cal-box--team',
+      marks.length ? 'is-present' : 'is-absent', date === d.today ? 'is-today' : ''].join(' ');
+    const tip = date + ' · ' + (marks.length
+      ? marks.map(c => `${c.name}: ${c.check_in || '—'} → ${c.check_out || 'still in'} (${c.method || ''})`).join(' | ')
+      : 'no attendance recorded');
+    html += `<div class="${cls}" title="${esc(tip)}" data-date="${date}">
+      <span class="cal-box__date">${day}</span>
+      ${marks.length ? marks.map(c => `<span class="cal-check ${c.check_out ? 'cal-check--ok' : 'cal-check--in'}">
+        <b class="cal-check__mark">${c.check_out ? '✓' : '…'}</b>${only ? '' : `<span>${esc(c.name.split(' ')[0])}</span>`}
+      </span>`).join('') : '<span class="cal-box__off">—</span>'}
+    </div>`;
+  }
+  $('#att-cal').innerHTML = html;
+  $$('#att-cal .cal-box[data-date]').forEach(box => box.onclick = () => {
+    $('#att-date').value = box.dataset.date;
+    $('#register-details').open = true;
+    loadAttendance();
+    $('#register-details').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  const person = d.summary.find(s => String(s.id) === only);
+  const presentDays = person ? person.days_present : 0;
+  $('#att-cal-note').textContent = only
+    ? `${presentDays} day${presentDays === 1 ? '' : 's'} checked in · ${person ? person.hours : 0} hours in ${label}`
+    : `${d.total_marks} check marks across ${d.stylists.length} stylists in ${label} · click a date to see the register`;
+}
+
+function shiftAttCal(delta) {
+  const [y, m] = attCalMonth.split('-').map(Number);
+  loadAttendanceCalendar(monthKey(new Date(y, m - 1 + delta, 1)));
+}
+$('#att-cal-prev').onclick = () => shiftAttCal(-1);
+$('#att-cal-next').onclick = () => shiftAttCal(1);
+$('#att-cal-today').onclick = () => loadAttendanceCalendar(monthKey(new Date()));
+$('#att-cal-stylist').onchange = e => loadAttendanceCalendar(attCalMonth, e.target.value);
+
+$('#rec-switch').addEventListener('click', e => {
+  const b = e.target.closest('[data-rec]'); if (!b) return;
+  $$('#rec-switch button').forEach(x => x.classList.toggle('is-on', x === b));
+  $$('[data-rec-pane]').forEach(p => p.hidden = p.dataset.recPane !== b.dataset.rec);
+});
+
+/* ---------------------------------------------------------------- attendance */
+async function loadAttendance() {
+  const date = $('#att-date').value || new Date().toISOString().slice(0, 10);
+  $('#att-date').value = date;
+  const d = await api('/api/admin/attendance?date=' + date);
+  if (!$('#att-stylist').options.length) {
+    $('#att-stylist').innerHTML = d.stylists.map(s => `<option value="${s.id}">${esc(s.name)} — ${esc(s.tier || '')}</option>`).join('');
+    $('#s-tier').innerHTML = d.stylists.length ? '' : '';
+  }
+  $('#att-body').innerHTML = d.attendance.length ? d.attendance.map(a => {
+    const hours = a.check_in && a.check_out
+      ? ((new Date(`2000-01-01T${a.check_out}`) - new Date(`2000-01-01T${a.check_in}`)) / 36e5).toFixed(1) : '—';
+    return `<tr><td>${esc(a.name)}</td><td>${esc(a.tier || '—')}</td><td class="mono">${a.check_in || '—'}</td>
+      <td class="mono">${a.check_out || '—'}</td><td class="mono">${esc(a.method || '')}</td><td class="num">${hours}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">Nobody recorded on that date.</td></tr>';
+}
+$('#att-date').addEventListener('change', loadAttendance);
+
+async function recordAttendance(payload, okEl, errEl) {
+  okEl.hidden = true; errEl.hidden = true;
+  try {
+    const r = await api('/api/admin/attendance/' + (payload.code ? 'scan' : 'manual'), payload);
+    okEl.textContent = r.ok ? `${r.action === 'checked in' ? '✅ Checked in' : '🕒 Checked out'} — ${r.attendance.check_in}${r.attendance.check_out ? ' → ' + r.attendance.check_out : ''}` : r.message;
+    okEl.hidden = false; toast(r.message || 'Attendance recorded.');
+    loadAttendance(); loadAttendanceSummary(); loadAttendanceCalendar();
+  } catch (e) { errEl.textContent = '⚠ ' + e.message; errEl.hidden = false; toast(e.message); }
+}
+$('#manual-btn').onclick = () => {
+  const code = $('#manual-code').value.trim();
+  if (!code) return toast('Enter or scan a code first.');
+  recordAttendance({ code }, $('#scan-ok'), $('#scan-err'));
+};
+$('#att-btn').onclick = () => recordAttendance({ stylist_id: +$('#att-stylist').value }, $('#scan-ok'), $('#scan-err'));
+
+/* camera scanner */
+let stream = null, raf = 0;
+$('#scan-btn').onclick = async () => {
+  const video = $('#scan-video');
+  if (stream) { stopScan(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = stream; video.hidden = false; $('#scan-btn').textContent = 'Stop camera';
+    const canvas = $('#scan-canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const tick = () => {
+      if (!stream) return;
+      if (video.readyState === video.videoHeight) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        if (code && code.data && code.data.startsWith('HARLOW|ATT|')) {
+          $('#manual-code').value = code.data;
+          stopScan();
+          recordAttendance({ code: code.data }, $('#scan-ok'), $('#scan-err'));
+          return;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  } catch (e) { toast('Camera unavailable: ' + e.message); }
+};
+function stopScan() {
+  cancelAnimationFrame(raf); raf = 0;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; $('#scan-video').hidden = true; $('#scan-btn').textContent = 'Start camera';
+}
+
+/* ---------------------------------------------------------------- stylists */
+async function loadStylists() {
+  const d = await api('/api/admin/stylists');
+  const tiers = await api('/api/shop');
+  if (!$('#s-tier').options.length)
+    $('#s-tier').innerHTML = tiers.tiers.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  $('#s-body').innerHTML = d.stylists.map(s => `
+    <tr>
+      <td><div class="cell-person">
+        <div class="avatar avatar--sm">${avatarHTML(s)}</div>
+        <div><span class="cell-person__name">${esc(s.name)}</span>
+          ${s.specialty ? `<span class="cell-person__sub">${esc(s.specialty)}</span>` : ''}</div>
+      </div></td>
+      <td class="mono">${esc(s.username)}</td><td>${esc(s.tier || '—')}</td>
+      <td class="mono">${esc(s.phone || '—')}</td>
+      <td>${s.active ? '<span class="badge badge--ok">active</span>' : '<span class="badge badge--bad">deactivated</span>'}</td>
+      <td><div class="btn-row" style="gap:6px">
+        <button class="btn btn--sm btn--brass" data-s="profile" data-id="${s.id}">Profile</button>
+        <button class="btn btn--sm btn--ghost" data-s="reset" data-id="${s.id}">Reset password</button>
+        <button class="btn btn--sm ${s.active ? 'btn--danger' : ''}" data-s="${s.active ? 'deactivate' : 'activate'}" data-id="${s.id}">${s.active ? 'Deactivate' : 'Activate'}</button>
+      </div></td>
+    </tr>`).join('');
+  $$('#s-body [data-s="profile"]').forEach(b => b.onclick = () => openStylistProfile(+b.dataset.id));
+  $$('#s-body [data-s]:not([data-s="profile"])').forEach(b => b.onclick = async () => {
+    let body = { action: b.dataset.s };
+    if (b.dataset.s === 'reset') {
+      const pw = prompt('New password for this stylist:', '1234');
+      if (!pw) return; body.password = pw;
+    } else if (!confirm(b.dataset.s.toUpperCase() + ' this stylist?')) return;
+    try { const r = await api(`/api/admin/stylists/${b.dataset.id}`, body); toast(r.message); loadStylists(); }
+    catch (e) { toast(e.message); }
+  });
+}
+$('#s-add').onclick = async () => {
+  try {
+    const r = await api('/api/admin/stylists', {
+      name: $('#s-name').value.trim(), username: $('#s-user').value.trim(),
+      password: $('#s-pass').value.trim() || undefined, tier_id: +$('#s-tier').value,
+      phone: $('#s-phone').value.trim(),
+    });
+    toast(r.message); $('#s-name').value = ''; $('#s-user').value = ''; $('#s-phone').value = '';
+    loadStylists();
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------------------------------------------------------------- stylist profiles */
+const initials = name => (name || '?').split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+const avatarHTML = s => s.photo ? `<img src="${s.photo}" alt="${esc(s.name)}">` : esc(initials(s.name));
+const paintAvatar = (el, s) => el.innerHTML = avatarHTML(s);
+let adminPhoto = '';
+
+async function openStylistProfile(id) {
+  const { profile: p } = await api(`/api/admin/stylists/${id}`);
+  const tiers = await api('/api/shop');
+  adminPhoto = p.photo || '';
+  $('#profile-host').innerHTML = `
+    <div class="profile-head">
+      <div class="avatar avatar--lg" id="ap-avatar">${avatarHTML(p)}</div>
+      <div class="profile-head__info">
+        <h3>${esc(p.name)}</h3>
+        <div class="profile-head__meta">
+          <span class="badge badge--brass">${esc(p.tier || 'STYLIST')}</span>
+          ${p.specialty ? `<span class="profile-specialty">${esc(p.specialty)}</span>` : ''}
+          <span class="badge ${p.active ? 'badge--ok' : 'badge--bad'}">${p.active ? 'active' : 'deactivated'}</span>
+        </div>
+        <p class="profile-bio">${esc(p.bio) || 'No bio yet.'}</p>
+        <p class="hint" style="margin-top:8px">@${esc(p.username)}${p.phone ? ' · ' + esc(p.phone) : ''}</p>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat"><b>${p.stats.bookings}</b><span>Bookings</span></div>
+      <div class="profile-stat"><b>${money(p.stats.revenue)}</b><span>Revenue</span></div>
+      <div class="profile-stat"><b>${p.stats.completed}</b><span>Completed</span></div>
+      <div class="profile-stat"><b>${p.stats.days_present} / ${p.stats.hours} h</b><span>This month</span></div>
+    </div>
+    <details class="details" id="ap-edit" style="margin-top:22px">
+      <summary>Edit profile</summary>
+      <div class="details__body">
+        <div class="photo-row">
+          <div class="avatar" id="ap-edit-avatar">${avatarHTML(p)}</div>
+          <div>
+            <input type="file" id="ap-photo-file" accept="image/png,image/jpeg,image/webp" style="max-width:260px">
+            <span class="hint">Optional square photo — PNG, JPEG or WebP.</span>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="ap-remove-photo" ${adminPhoto ? '' : 'hidden'}>Remove photo</button>
+        </div>
+        <div class="profile-form">
+          <label class="field"><span>Full name</span><input type="text" id="ap-f-name" value="${esc(p.name)}"></label>
+          <label class="field"><span>Tier</span><select id="ap-f-tier">${tiers.tiers.map(t => `<option value="${t.id}" ${t.id === p.tier_id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+          <label class="field"><span>Specialty</span><input type="text" id="ap-f-specialty" value="${esc(p.specialty)}" placeholder="e.g. Colour & balayage"></label>
+          <label class="field"><span>Phone</span><input type="tel" id="ap-f-phone" value="${esc(p.phone || '')}"></label>
+          <label class="field span-2"><span>About</span><textarea id="ap-f-bio" rows="3" placeholder="Short introduction for clients…">${esc(p.bio)}</textarea></label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn--brass btn--sm" id="ap-save">Save profile</button>
+          <button class="btn btn--ghost btn--sm" id="ap-reset">Reset password</button>
+          <button class="btn btn--sm ${p.active ? 'btn--danger' : ''}" id="ap-status">${p.active ? 'Deactivate' : 'Activate'}</button>
+        </div>
+      </div>
+    </details>`;
+  $('#profile-modal').hidden = false;
+
+  $('#ap-photo-file').onchange = e => HarlowPhoto(e.target.files[0], data => {
+    adminPhoto = data;
+    paintAvatar($('#ap-edit-avatar'), { name: p.name, photo: adminPhoto });
+    $('#ap-remove-photo').hidden = false;
+  }, err => toast(err));
+  $('#ap-remove-photo').onclick = () => {
+    adminPhoto = '';
+    paintAvatar($('#ap-edit-avatar'), { name: p.name, photo: '' });
+    $('#ap-remove-photo').hidden = true;
+    $('#ap-photo-file').value = '';
+  };
+  $('#ap-save').onclick = async () => {
+    try {
+      const r = await api(`/api/admin/stylists/${id}`, {
+        action: 'update_profile', name: $('#ap-f-name').value, tier_id: +$('#ap-f-tier').value,
+        specialty: $('#ap-f-specialty').value, phone: $('#ap-f-phone').value,
+        bio: $('#ap-f-bio').value, photo: adminPhoto, active: !!p.active,
+      });
+      toast(r.message);
+      $('#profile-modal').hidden = true;
+      loadStylists();
+    } catch (e) { toast(e.message); }
+  };
+  $('#ap-reset').onclick = async () => {
+    const pw = prompt('New password for this stylist:', '1234');
+    if (!pw) return;
+    try { toast((await api(`/api/admin/stylists/${id}`, { action: 'reset_password', password: pw })).message); }
+    catch (e) { toast(e.message); }
+  };
+  $('#ap-status').onclick = async () => {
+    try {
+      const r = await api(`/api/admin/stylists/${id}`, { action: p.active ? 'deactivate' : 'activate' });
+      toast(r.message); $('#profile-modal').hidden = true; loadStylists();
+    } catch (e) { toast(e.message); }
+  };
+}
+$('#profile-modal').addEventListener('click', e => { if (e.target.hasAttribute('data-pclose')) $('#profile-modal').hidden = true; });
+
+/* ---------------------------------------------------------------- boot */
+$('#logout').onclick = async () => { await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = 'login.html'; };
+(async function boot() {
+  const me = await api('/api/me');
+  if (!me.user || me.user.role !== 'admin') { location.href = 'login.html'; return; }
+  $('#who').textContent = me.user.username;
+  loadOverview(); loadBookings();
+})().catch(e => { if (e.message !== 'Signed out') toast(e.message); });
+</script>
+</body>
+</html>

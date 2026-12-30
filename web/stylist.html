@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stylist dashboard — Harlow &amp; Co.</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="topbar__mark" href="../index.html">HARLOW <span>&amp;</span> CO.</a>
+  <span class="topbar__role">Stylist</span>
+  <nav class="topbar__nav" aria-label="Site navigation">
+    <a class="topbar__link is-on" href="stylist.html">My day</a>
+    <a class="topbar__link" href="#profile">My profile</a>
+    <a class="topbar__link" href="customer.html">Booking</a>
+    <a class="topbar__link" href="../index.html">Home</a>
+  </nav>
+  <span class="topbar__spacer"></span>
+  <span class="topbar__user" id="who">…</span>
+  <button class="topbar__link" id="logout">Log out</button>
+</header>
+
+<div class="app-hero" style="background-image:url('../assets/hero-chair.jpg')">
+  <div class="app-hero__inner">
+    <span class="app-hero__kicker">Stylist dashboard</span>
+    <h1 id="dash-title">Today</h1>
+    <p id="dash-sub">Loading your day…</p>
+    <div class="app-hero__meta">
+      <button class="btn btn--brass" id="checkin-btn">Check in</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid grid--3" style="margin-top:28px">
+    <div class="card"><div class="card__label">Appointments today</div><div class="kpi__value" id="k-today">0</div></div>
+    <div class="card"><div class="card__label">Value this month</div><div class="kpi__value kpi__value--brass" id="k-value">ETB 0</div><div class="kpi__note"><span id="k-month">0</span> bookings this month</div></div>
+    <div class="card"><div class="card__label">Attendance today</div><div class="kpi__value" id="k-att" style="font-size:26px">—</div><div class="kpi__note" id="k-att-note"></div></div>
+  </div>
+
+  <h2 class="section-title" id="profile">My profile</h2>
+  <div class="card">
+    <div class="profile-head">
+      <div class="avatar avatar--lg" id="p-avatar">…</div>
+      <div class="profile-head__info">
+        <h3 id="p-name">…</h3>
+        <div class="profile-head__meta">
+          <span class="badge badge--brass" id="p-tier">…</span>
+          <span class="profile-specialty" id="p-specialty"></span>
+        </div>
+        <p class="profile-bio" id="p-bio"></p>
+        <p class="hint" id="p-phone" style="margin-top:8px"></p>
+      </div>
+      <button class="btn btn--ghost btn--sm" id="p-edit-toggle">Edit profile</button>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat"><b id="ps-bookings">0</b><span>Bookings</span></div>
+      <div class="profile-stat"><b id="ps-revenue">ETB 0</b><span>Revenue</span></div>
+      <div class="profile-stat"><b id="ps-days">0</b><span>Days this month</span></div>
+      <div class="profile-stat"><b id="ps-hours">0 h</b><span>Hours this month</span></div>
+    </div>
+
+    <details class="details" id="p-edit-panel" style="margin-top:18px">
+      <summary>Edit my profile</summary>
+      <div class="details__body">
+        <div class="photo-row">
+          <div class="avatar" id="p-edit-avatar">…</div>
+          <div>
+            <input type="file" id="p-photo-file" accept="image/png,image/jpeg,image/webp" style="max-width:260px">
+            <span class="hint">Optional square photo — PNG, JPEG or WebP.</span>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="p-remove-photo" hidden>Remove photo</button>
+        </div>
+        <div class="profile-form">
+          <label class="field"><span>Specialty</span><input type="text" id="p-f-specialty" placeholder="e.g. Colour & balayage" maxlength="120"></label>
+          <label class="field"><span>Phone</span><input type="tel" id="p-f-phone" placeholder="0911 22 33 44"></label>
+          <label class="field span-2"><span>About you</span><textarea id="p-f-bio" rows="3" placeholder="A short introduction for your clients…" maxlength="600"></textarea></label>
+        </div>
+        <div class="btn-row"><button class="btn btn--brass btn--sm" id="p-save">Save profile</button></div>
+      </div>
+    </details>
+  </div>
+
+  <h2 class="section-title">Check in</h2>
+  <div class="card">
+    <div class="status-strip" id="checkin-strip">
+      <span class="status-strip__dot"></span>
+      <div class="status-strip__text" id="checkin-status">Not checked in yet<small>Press Check in when you arrive</small></div>
+      <button class="btn btn--brass btn--sm" id="checkin-btn">Check in</button>
+    </div>
+    <details class="details" id="my-qr-details">
+      <summary>Show my attendance QR</summary>
+      <div class="details__body">
+        <div class="qr-box">
+          <canvas id="qr" width="210" height="210" aria-label="Attendance QR code"></canvas>
+          <div class="qr-meta">
+            <p style="margin-top:0;color:#5c616c;font-size:14px">
+              Show this to the admin at the front desk to record your check-in. Valid for <b id="qr-date">today</b> only.
+            </p>
+            <div class="qr-code" id="qr-code">…</div>
+            <div class="btn-row" style="margin-top:14px">
+              <button class="btn btn--ghost btn--sm" id="copy-qr">Copy code</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <h2 class="section-title">Check a customer</h2>
+  <div class="grid grid--2">
+    <div class="card">
+      <div class="card__label">Scan their booking pass</div>
+      <p class="hint" style="margin-top:0">Point the camera at the QR the customer received after booking. Their live payment status appears instantly.</p>
+      <div class="qr-scan__frame" id="cust-scan-frame" hidden>
+        <video id="cust-scan-video" autoplay playsinline muted></video>
+        <span class="qr-scan__hint">Hold the customer's QR inside the frame</span>
+      </div>
+      <canvas id="cust-scan-canvas" hidden></canvas>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn--sm" id="cust-scan-btn">Start camera</button>
+      </div>
+      <label class="field" style="margin-top:16px"><span>Or enter pass code / booking reference</span>
+        <input type="text" id="cust-code" placeholder="HARLOW|CUST|… or HRL-…">
+      </label>
+      <div class="btn-row"><button class="btn btn--brass btn--sm" id="cust-verify-btn">Verify customer status</button></div>
+    </div>
+    <div class="card card--flat" id="cust-result-host" style="padding:0">
+      <div class="empty">Scan a customer QR to see their booking and payment status.</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Today's chairs</h2>
+  <div class="card card--flat" style="padding:0">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Reference</th><th>Customer</th><th>Services</th><th class="num">Total</th><th>Status</th><th></th></tr></thead>
+        <tbody id="today-body"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 class="section-title">My attendance calendar</h2>
+  <div class="card">
+    <div class="cal-head">
+      <div>
+        <div class="card__label" style="margin-bottom:4px">Checked dates</div>
+        <div class="cal-title" id="my-cal-title">…</div>
+      </div>
+      <div class="cal-nav">
+        <button class="btn btn--ghost btn--sm" id="my-cal-prev" aria-label="Previous month">‹</button>
+        <button class="btn btn--ghost btn--sm" id="my-cal-today">This month</button>
+        <button class="btn btn--ghost btn--sm" id="my-cal-next" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div class="cal-grid" id="my-cal"><div class="empty">Loading…</div></div>
+    <div class="cal-foot">
+      <span id="my-cal-note"></span>
+      <span class="cal-key"><i class="cal-legend cal-legend--ok">✓</i> Present <i class="cal-legend cal-legend--in">…</i> Checked in</span>
+    </div>
+  </div>
+
+  <details class="details details--card" id="hist-details">
+    <summary>Attendance log</summary>
+    <div class="details__body" style="padding:0">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th class="num">Hours</th></tr></thead>
+          <tbody id="hist-body"><tr><td colspan="4" class="empty">No records yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <details class="details details--card" id="up-details">
+    <summary>Upcoming appointments</summary>
+    <div class="details__body" style="padding:0">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Time</th><th>Reference</th><th>Customer</th><th class="num">Total</th><th>Status</th></tr></thead>
+          <tbody id="up-body"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</main>
+
+<footer class="app-foot">
+  <a href="../index.html">Harlow &amp; Co. home</a><span>·</span><a href="customer.html">Booking page</a>
+</footer>
+<div id="toast"></div>
+
+<script src="api.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const money = n => 'ETB ' + Number(n).toLocaleString('en-US');
+const badge = s => ({
+  confirmed: '<span class="badge badge--ok">confirmed</span>',
+  completed: '<span class="badge">completed</span>',
+  awaiting_receipt: '<span class="badge badge--warn">awaiting receipt</span>',
+  review: '<span class="badge badge--warn">in review</span>',
+  rejected: '<span class="badge badge--bad">rejected</span>',
+  cancelled: '<span class="badge badge--bad">cancelled</span>',
+}[s] || `<span class="badge">${s}</span>`);
+
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('is-on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('is-on'), 3600);
+}
+async function api(path, body) {
+  const res = await HarlowAPI_FETCH(path, body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (res.status === 401) { location.href = 'login.html'; throw new Error('Signed out'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function load() {
+  const me = await api('/api/me');
+  if (!me.user || me.user.role !== 'stylist') { location.href = 'login.html'; return; }
+  $('#who').textContent = me.user.name;
+  $('#dash-title').textContent = `${me.user.name}’s day`;
+
+  const d = await api('/api/stylist/dashboard');
+  const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  $('#dash-sub').textContent = `${date} · ${d.stylist.tier} · Harlow & Co.`;
+  $('#qr-date').textContent = date;
+
+  $('#k-today').textContent = d.today.length;
+  $('#k-month').textContent = d.month.n;
+  $('#k-value').textContent = money(d.month.t);
+
+  const a = d.attendance;
+  $('#k-att').textContent = a ? (a.check_out ? 'Done' : 'In') : 'Not in';
+  $('#k-att-note').textContent = a ? `${a.check_in || '—'} → ${a.check_out || 'still working'}` : 'Press check in when you arrive';
+  const strip = $('#checkin-strip');
+  strip.classList.toggle('is-in', !!a && !a.check_out);
+  $('#checkin-status').innerHTML = a
+    ? `${a.check_out ? 'Shift complete' : 'Checked in'}<small>${a.check_in || '—'} → ${a.check_out || 'still working'}</small>`
+    : 'Not checked in yet<small>Press Check in when you arrive</small>';
+  const btn = $('#checkin-btn');
+  btn.textContent = !a ? 'Check in' : a.check_out ? 'Checked out' : 'Check out';
+  btn.disabled = !!a && !!a.check_out;
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try {
+      const r = await api('/api/stylist/checkin', {});
+      toast(r.message || (r.action === 'checked in' ? 'Checked in — have a good shift.' : 'Checked out. See you tomorrow.'));
+      load();
+    } catch (e) { toast(e.message); btn.disabled = false; }
+  };
+
+  $('#today-body').innerHTML = d.today.length ? d.today.map(b => `
+    <tr>
+      <td class="mono">${b.time}</td>
+      <td class="mono">${b.ref}</td>
+      <td>${b.customer}<br><span class="muted mono">${b.phone}</span></td>
+      <td>${b.services}</td>
+      <td class="num">${money(b.total)}</td>
+      <td>${badge(b.status)}</td>
+      <td>${b.status !== 'completed' && b.status !== 'cancelled' && b.status !== 'rejected'
+        ? `<button class="btn btn--sm btn--ghost" data-done="${b.id}">Mark done</button>` : ''}</td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty">No appointments today — enjoy the quiet.</td></tr>';
+
+  $$('[data-done]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api('/api/stylist/complete', { booking_id: +b.dataset.done }); toast('Appointment completed.'); load(); }
+    catch (e) { toast(e.message); b.disabled = false; }
+  });
+
+  $('#up-body').innerHTML = d.upcoming.length ? d.upcoming.map(b => `
+    <tr>
+      <td class="mono">${b.date}</td><td class="mono">${b.time}</td><td class="mono">${b.ref}</td>
+      <td>${b.customer}</td><td class="num">${money(b.total)}</td><td>${badge(b.status)}</td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty">Nothing booked ahead yet.</td></tr>';
+
+  await loadMyCalendar(myCalMonth);
+  await loadMyProfile();
+
+  // attendance QR
+  $('#qr-code').textContent = d.qr;
+  HarlowQR($('#qr'), d.qr);
+  $('#copy-qr').onclick = async () => {
+    try { await navigator.clipboard.writeText(d.qr); toast('Code copied.'); }
+    catch { toast(d.qr); }
+  };
+}
+
+/* ---------------------------------------------------------------- my profile */
+const initials = name => (name || '?').split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+function paintAvatar(el, p) {
+  el.innerHTML = p.photo
+    ? `<img src="${p.photo}" alt="${esc(p.name)}">`
+    : esc(initials(p.name));
+}
+
+let myPhoto = '';
+async function loadMyProfile() {
+  const { profile: p } = await api('/api/stylist/profile');
+  paintAvatar($('#p-avatar'), p);
+  $('#p-name').textContent = p.name;
+  $('#p-tier').textContent = p.tier || 'STYLIST';
+  $('#p-specialty').textContent = p.specialty || '';
+  $('#p-bio').textContent = p.bio || 'Add a short introduction so clients know what you specialise in.';
+  $('#p-phone').textContent = p.phone ? `Contact · ${p.phone}` : '';
+  $('#ps-bookings').textContent = p.stats.bookings;
+  $('#ps-revenue').textContent = money(p.stats.revenue);
+  $('#ps-days').textContent = p.stats.days_present;
+  $('#ps-hours').textContent = `${p.stats.hours} h`;
+
+  myPhoto = p.photo || '';
+  paintAvatar($('#p-edit-avatar'), p);
+  $('#p-f-specialty').value = p.specialty || '';
+  $('#p-f-phone').value = p.phone || '';
+  $('#p-f-bio').value = p.bio || '';
+  $('#p-remove-photo').hidden = !myPhoto;
+  $('#p-photo-file').value = '';
+}
+$('#p-edit-toggle').onclick = () => {
+  const panel = $('#p-edit-panel');
+  panel.open = !panel.open;
+  if (panel.open) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+$('#p-photo-file').onchange = e => {
+  HarlowPhoto(e.target.files[0], data => {
+    myPhoto = data;
+    paintAvatar($('#p-edit-avatar'), { name: $('#p-name').textContent, photo: myPhoto });
+    $('#p-remove-photo').hidden = false;
+  }, err => toast(err));
+};
+$('#p-remove-photo').onclick = () => {
+  myPhoto = '';
+  paintAvatar($('#p-edit-avatar'), { name: $('#p-name').textContent, photo: '' });
+  $('#p-remove-photo').hidden = true;
+  $('#p-photo-file').value = '';
+};
+$('#p-save').onclick = async () => {
+  try {
+    const r = await api('/api/stylist/profile', {
+      specialty: $('#p-f-specialty').value, phone: $('#p-f-phone').value,
+      bio: $('#p-f-bio').value, photo: myPhoto,
+    });
+    toast(r.message);
+    $('#p-edit-panel').open = false;
+    loadMyProfile();
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------------------------------------------------------------- boxed attendance calendar */
+const monthKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+let myCalMonth = monthKey(new Date());
+
+async function loadMyCalendar(month) {
+  const data = await api('/api/stylist/attendance?month=' + encodeURIComponent(month));
+  myCalMonth = data.month;
+  const [y, m] = data.month.split('-').map(Number);
+  const label = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  $('#my-cal-title').textContent = label;
+  $('#my-cal-next').disabled = data.month >= monthKey(new Date());
+
+  let html = '';
+  for (let i = 0; i < data.offset; i++) html += '<div class="cal-box is-empty"></div>';
+  for (let day = 1; day <= data.days_in_month; day++) {
+    const date = `${data.month}-${String(day).padStart(2, '0')}`;
+    const rec = data.cells[date];
+    const done = rec && rec.check_out;
+    const hours = rec && done
+      ? ((new Date(`2000-01-01T${rec.check_out}`) - new Date(`2000-01-01T${rec.check_in}`)) / 36e5).toFixed(1) + ' h'
+      : '';
+    const cls = ['cal-box', 'cal-box--personal', rec ? (done ? 'is-present' : 'is-in-progress') : 'is-absent',
+      date === data.today ? 'is-today' : ''].join(' ');
+    const tip = rec
+      ? `${date}: ${rec.check_in || '—'} → ${rec.check_out || 'still in'}${hours ? ' (' + hours + ')' : ''}`
+      : `${date}: no attendance recorded`;
+    html += `<div class="${cls}" title="${esc(tip)}">
+      <span class="cal-box__date">${day}</span>
+      ${rec ? `<span class="cal-check ${done ? 'cal-check--ok' : 'cal-check--in'}"><b class="cal-check__mark">${done ? '✓' : '…'}</b>${hours ? `<span>${hours}</span>` : ''}</span>`
+           : '<span class="cal-box__off">—</span>'}
+    </div>`;
+  }
+  $('#my-cal').innerHTML = html;
+  $('#my-cal-note').textContent = `${data.present} day${data.present === 1 ? '' : 's'} checked in · ${data.hours} hours in ${label}`;
+
+  $('#hist-body').innerHTML = data.records.length ? data.records.map(h => {
+    const hours = h.check_in && h.check_out
+      ? ((new Date(`2000-01-01T${h.check_out}`) - new Date(`2000-01-01T${h.check_in}`)) / 36e5).toFixed(1) + ' h' : '—';
+    return `<tr><td class="mono">${h.date}</td><td class="mono">${h.check_in || '—'}</td><td class="mono">${h.check_out || '—'}</td><td class="num mono">${hours}</td></tr>`;
+  }).join('') : '<tr><td colspan="4" class="empty">No attendance recorded this month.</td></tr>';
+}
+
+function shiftMyCal(delta) {
+  const [y, m] = myCalMonth.split('-').map(Number);
+  loadMyCalendar(monthKey(new Date(y, m - 1 + delta, 1)));
+}
+$('#my-cal-prev').onclick = () => shiftMyCal(-1);
+$('#my-cal-next').onclick = () => shiftMyCal(1);
+$('#my-cal-today').onclick = () => loadMyCalendar(monthKey(new Date()));
+
+/* ---------------------------------------------------------------- customer QR scanner */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function verifyCustomer(input) {
+  const code = (input || '').trim();
+  if (!code) return toast('Scan a customer QR or enter a pass code / reference.');
+  const host = $('#cust-result-host');
+  host.innerHTML = '<div class="empty">Checking booking status…</div>';
+  try {
+    const payload = code.toUpperCase().startsWith('HARLOW|CUST|') ? { code } : { ref: code };
+    const r = await api('/api/stylist/verify', payload);
+    if (!r.valid) { renderVerifyError(r.error); return; }
+    const b = r.booking;
+    const icons = { ok: '✓', done: '✓', pending: '…', unpaid: '!', blocked: '✕' };
+    const svc = b.services.map(s => `${esc(s.name)} <span class="mono muted">${money(s.amount)}</span>`).join('<br>');
+    const payText = b.payment
+      ? `${b.payment.status}${b.payment.note ? ' — ' + esc(b.payment.note) : ''}`
+      : 'No payment submitted';
+    host.innerHTML = `
+      <div class="verify verify--${r.state}">
+        <div class="verify__head">
+          <span class="verify__mark">${icons[r.state] || '!'}</span>
+          <div>
+            <div class="card__label" style="margin-bottom:4px">${r.state === 'ok' ? 'Confirmed customer' : 'Booking status'}</div>
+            <h3>${esc(b.customer)}</h3>
+          </div>
+          <span class="badge ${r.state === 'ok' ? 'badge--ok' : r.state === 'pending' || r.state === 'unpaid' ? 'badge--warn' : r.state === 'done' ? '' : 'badge--bad'}">${esc(b.status.replace('_', ' '))}</span>
+        </div>
+        <p class="verify__msg">${esc(r.message)}</p>
+        ${!r.mine ? `<div class="alert alert--warn" style="margin-bottom:14px">This booking is assigned to <b>${esc(b.stylist)}</b>, not you.</div>` : ''}
+        <div class="verify__grid">
+          <div><span>Reference</span><b class="mono">${esc(b.ref)}</b></div>
+          <div><span>When</span><b class="mono">${esc(b.date)} · ${esc(b.time)}</b></div>
+          <div><span>Phone</span><b class="mono">${esc(b.phone)}</b></div>
+          <div><span>Stylist / tier</span><b>${esc(b.stylist)} · ${esc(b.tier)}</b></div>
+          <div><span>Services</span><b>${svc}</b></div>
+          <div><span>Total</span><b>${money(b.total)}</b></div>
+          <div class="verify__wide"><span>Payment</span><b>${payText}</b></div>
+          ${b.notes ? `<div class="verify__wide"><span>Notes</span><b>${esc(b.notes)}</b></div>` : ''}
+        </div>
+        ${r.can_serve && r.mine ? `<div class="btn-row" style="margin-top:16px">
+          <button class="btn btn--brass btn--sm" id="verify-done" data-id="${b.id}">Mark appointment done</button>
+        </div>` : ''}
+      </div>`;
+    const done = $('#verify-done');
+    if (done) done.onclick = async () => {
+      done.disabled = true;
+      try { await api('/api/stylist/complete', { booking_id: +done.dataset.id }); toast('Appointment completed.'); load(); await verifyCustomer(code); }
+      catch (e) { toast(e.message); done.disabled = false; }
+    };
+    toast(r.message);
+  } catch (e) { renderVerifyError(e.message); }
+}
+
+function renderVerifyError(msg) {
+  $('#cust-result-host').innerHTML = `<div class="verify verify--bad">
+    <div class="verify__head"><span class="verify__mark">✕</span><div><div class="card__label" style="margin-bottom:4px">Not verified</div><h3>Invalid customer pass</h3></div></div>
+    <p class="verify__msg">${esc(msg)}</p>
+    <p class="hint">Ask the customer to show the QR from their completed booking page, or look up their booking reference.</p>
+  </div>`;
+  toast(msg);
+}
+
+$('#cust-verify-btn').onclick = () => verifyCustomer($('#cust-code').value);
+$('#cust-code').addEventListener('keydown', e => { if (e.key === 'Enter') verifyCustomer(e.target.value); });
+
+let custStream = null, custRaf = 0;
+function stopCustomerScan() {
+  cancelAnimationFrame(custRaf); custRaf = 0;
+  if (custStream) custStream.getTracks().forEach(t => t.stop());
+  custStream = null;
+  $('#cust-scan-frame').hidden = true;
+  $('#cust-scan-btn').textContent = 'Start camera';
+}
+$('#cust-scan-btn').onclick = async () => {
+  const video = $('#cust-scan-video');
+  if (custStream) { stopCustomerScan(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('Camera is not available in this browser.');
+  try {
+    custStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = custStream;
+    $('#cust-scan-frame').hidden = false;
+    $('#cust-scan-btn').textContent = 'Stop camera';
+    const canvas = $('#cust-scan-canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const tick = () => {
+      if (!custStream) return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+        if (code && code.data) {
+          const data = code.data.trim();
+          if (data.startsWith('HARLOW|CUST|')) {
+            $('#cust-code').value = data;
+            stopCustomerScan();
+            verifyCustomer(data);
+            return;
+          }
+        }
+      }
+      custRaf = requestAnimationFrame(tick);
+    };
+    custRaf = requestAnimationFrame(tick);
+  } catch (e) { toast('Camera unavailable: ' + e.message); stopCustomerScan(); }
+};
+
+$('#logout').onclick = async () => { stopCustomerScan(); await HarlowAPI_FETCH('/api/auth/logout', { method: 'POST' }); location.href = 'login.html'; };
+load().catch(e => { if (e.message !== 'Signed out') toast(e.message); });
+</script>
+</body>
+</html>

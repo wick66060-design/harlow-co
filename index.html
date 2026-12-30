@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harlow &amp; Co. — Women’s Hair Salon</title>
+  <meta name="description" content="Harlow &amp; Co. is a sanctuary for modern hair artistry — precision cuts, luminous colour and restorative styling since 2004.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <nav class="nav" id="nav" aria-label="Main navigation">
+    <div class="nav__left">
+      <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="web/customer.html" class="nav__book">BOOK NOW</a>
+    </div>
+    <a href="#top" class="nav__wordmark" data-scroll="top">HARLOW &amp; CO.</a>
+  </nav>
+
+  <div class="menu" id="menu" aria-hidden="true">
+    <div class="menu__links">
+      <a href="#story" class="menu__link" data-scroll="story" style="--i:0">Story</a>
+      <a href="#services" class="menu__link" data-scroll="services" style="--i:1">Services</a>
+      <a href="#team" class="menu__link" data-scroll="team" style="--i:2">Stylists</a>
+      <a href="#prices" class="menu__link" data-scroll="prices" style="--i:3">Prices</a>
+    </div>
+  </div>
+
+  <header class="hero" id="hero">
+    <div class="hero__stage" id="hero-stage">
+      <img class="hero__poster" src="assets/hero-street.jpg" alt="The brass-framed glass doors of Harlow &amp; Co. on a night street">
+      <canvas class="hero__canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero__idle" id="hero-idle" aria-hidden="true">
+        <img class="hero__chair-image" src="assets/hero-chair.jpg" alt="A stylist blow-drying a client’s hair at Harlow &amp; Co.">
+        <div class="hero__fx">
+          <span class="fx-glow" style="transform:translate(-50%,-50%)"></span>
+          <span class="fx-mist" style="--x:44%;--b:16%;--d:8s;--delay:-1s"></span>
+          <span class="fx-mist" style="--x:57%;--b:11%;--d:9.5s;--delay:-4s"></span>
+          <span class="fx-mist" style="--x:37%;--b:7%;--d:11s;--delay:-7s"></span>
+          <span class="fx-mist" style="--x:64%;--b:9%;--d:10s;--delay:-2.5s"></span>
+          <span class="fx-mist" style="--x:50%;--b:3%;--d:12s;--delay:-9s"></span>
+          <span class="fx-air" style="--x:38%;--y:40%;--d:2.6s;--delay:0s"></span>
+          <span class="fx-air" style="--x:52%;--y:47%;--d:3.2s;--delay:-1.2s"></span>
+          <span class="fx-air" style="--x:45%;--y:55%;--d:2.9s;--delay:-2s"></span>
+        </div>
+      </div>
+
+      <div class="hero__shade" id="hero-shade" aria-hidden="true"></div>
+
+      <div class="cue" id="cue" aria-hidden="true">
+        <span class="cue__text">SCROLL TO STEP INSIDE</span>
+        <span class="cue__arrow-wrap">
+          <svg class="cue__arrow" viewBox="0 0 28 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 2L14 12L26 2" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+          </svg>
+        </span>
+      </div>
+
+      <div class="payoff" id="payoff">
+        <p class="payoff__line">Your chair is ready.</p>
+        <div class="payoff__buttons">
+          <button class="btn btn--brass" type="button" onclick="location.href='web/customer.html'">BOOK NOW</button>
+          <button class="btn btn--ghost" type="button" data-scroll="prices">SEE PRICES</button>
+          <button class="btn btn--ghost" type="button" data-scroll="story">OUR STORY</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="sheet" id="sheet">
+    <section class="story" id="story-section" aria-labelledby="story-headline">
+      <div class="story__copy">
+        <span class="reveal story__label" style="--delay:0s">Our story</span>
+        <h1 class="reveal story__headline" id="story-headline" style="--delay:.06s"><span>20 years,</span><span>set in</span><span>brass.</span></h1>
+        <p class="reveal story__body" style="--delay:.12s">Since 2004, Harlow &amp; Co. has been a sanctuary for modern hair artistry — precision cuts, luminous colour, and restorative styling. Built on craft, calm, and timeless elegance, we keep things simple: extraordinary hair, effortlessly worn.</p>
+        <button class="reveal btn btn--ink" type="button" onclick="location.href='web/customer.html'" style="--delay:.18s">BOOK NOW</button>
+      </div>
+      <div class="story__media reveal" id="story-media" style="--delay:.1s">
+        <img src="assets/story.jpg" alt="Macro black-and-white close-up of a stylist precision-cutting hair with shears">
+      </div>
+    </section>
+
+    <section class="services" id="services" aria-label="Signature services">
+      <article class="service-card" style="--px:0%;--py:0%">
+        <div class="service-card__frame"><div class="service-card__portrait" style="--image:url('assets/portrait-blowout.jpg')"></div></div>
+        <h2 class="service-card__title">Signature Blowout</h2>
+        <p class="service-card__caption">A glossy, voluminous finish.</p>
+      </article>
+      <article class="service-card" style="--px:100%;--py:0%">
+        <div class="service-card__frame"><div class="service-card__portrait" style="--image:url('assets/portrait-bob.jpg')"></div></div>
+        <h2 class="service-card__title">French Bob</h2>
+        <p class="service-card__caption">A sharp, effortless classic.</p>
+      </article>
+      <article class="service-card" style="--px:0%;--py:100%">
+        <div class="service-card__frame"><div class="service-card__portrait" style="--image:url('assets/portrait-layers.jpg')"></div></div>
+        <h2 class="service-card__title">Butterfly Layers</h2>
+        <p class="service-card__caption">Soft movement and airy dimension.</p>
+      </article>
+      <article class="service-card" style="--px:100%;--py:100%">
+        <div class="service-card__frame"><div class="service-card__portrait" style="--image:url('assets/portrait-curls.jpg')"></div></div>
+        <h2 class="service-card__title">Sculpted Curls</h2>
+        <p class="service-card__caption">Natural bounce, hydrated and defined.</p>
+      </article>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="team-headline" hidden>
+      <div class="team__head">
+        <div>
+          <span class="team__label">The people behind the chair</span>
+          <h2 class="team__headline" id="team-headline">MEET OUR STYLISTS.</h2>
+        </div>
+        <a href="web/customer.html" class="btn btn--ink">BOOK A CHAIR</a>
+      </div>
+      <div class="team__grid" id="team-grid"></div>
+    </section>
+
+    <section class="prices" id="prices" aria-labelledby="prices-headline">
+      <div class="prices__inner">
+        <div class="prices__header">
+          <h2 class="reveal prices__headline" id="prices-headline" style="--delay:0s">SEE OUR PRICE LIST.</h2>
+          <button class="reveal btn btn--ink" type="button" onclick="location.href='web/customer.html'" style="--delay:.08s">BOOK NOW</button>
+        </div>
+        <div class="prices__grid">
+          <div class="calc" data-total="285" data-tier="STYLIST">
+            <div class="calc__body">
+              <div class="calc__display">$0.00</div>
+              <div class="calc__keys">
+                <span class="calc__key">7</span><span class="calc__key">8</span><span class="calc__key">9</span><span class="calc__key">C</span>
+                <span class="calc__key">4</span><span class="calc__key">5</span><span class="calc__key">6</span><span class="calc__key">+</span>
+                <span class="calc__key">1</span><span class="calc__key">2</span><span class="calc__key">3</span><span class="calc__key">=</span>
+                <span class="calc__key calc__key--total">TOTAL</span>
+              </div>
+            </div>
+            <div class="calc__slot"></div>
+            <div class="receipt">
+              <div class="receipt__head">
+                <div class="receipt__brand">HARLOW &amp; CO.</div>
+                <div class="receipt__sub">HAIR SALON</div>
+                <div class="receipt__tier"></div>
+              </div>
+              <div class="receipt__rule"></div>
+              <div class="receipt__lines">
+                <div class="receipt__row" data-price="85"><span>Cut &amp; Blowout</span><span>$85</span></div>
+                <div class="receipt__row" data-price="75"><span>Silk Press</span><span>$75</span></div>
+                <div class="receipt__row" data-price="55"><span>Gloss Treatment</span><span>$55</span></div>
+                <div class="receipt__row" data-price="25"><span>Bang Trim</span><span>$25</span></div>
+                <div class="receipt__row" data-price="45"><span>Scalp Ritual</span><span>$45</span></div>
+              </div>
+              <div class="receipt__rule"></div>
+              <div class="receipt__row receipt__row--total" data-total-row><span>TOTAL</span><span>$285</span></div>
+            </div>
+          </div>
+
+          <div class="calc" data-total="345" data-tier="SENIOR STYLIST">
+            <div class="calc__body">
+              <div class="calc__display">$0.00</div>
+              <div class="calc__keys">
+                <span class="calc__key">7</span><span class="calc__key">8</span><span class="calc__key">9</span><span class="calc__key">C</span>
+                <span class="calc__key">4</span><span class="calc__key">5</span><span class="calc__key">6</span><span class="calc__key">+</span>
+                <span class="calc__key">1</span><span class="calc__key">2</span><span class="calc__key">3</span><span class="calc__key">=</span>
+                <span class="calc__key calc__key--total">TOTAL</span>
+              </div>
+            </div>
+            <div class="calc__slot"></div>
+            <div class="receipt">
+              <div class="receipt__head">
+                <div class="receipt__brand">HARLOW &amp; CO.</div>
+                <div class="receipt__sub">HAIR SALON</div>
+                <div class="receipt__tier"></div>
+              </div>
+              <div class="receipt__rule"></div>
+              <div class="receipt__lines">
+                <div class="receipt__row" data-price="105"><span>Cut &amp; Blowout</span><span>$105</span></div>
+                <div class="receipt__row" data-price="90"><span>Silk Press</span><span>$90</span></div>
+                <div class="receipt__row" data-price="65"><span>Gloss Treatment</span><span>$65</span></div>
+                <div class="receipt__row" data-price="30"><span>Bang Trim</span><span>$30</span></div>
+                <div class="receipt__row" data-price="55"><span>Scalp Ritual</span><span>$55</span></div>
+              </div>
+              <div class="receipt__rule"></div>
+              <div class="receipt__row receipt__row--total" data-total-row><span>TOTAL</span><span>$345</span></div>
+            </div>
+          </div>
+
+          <div class="calc" data-total="415" data-tier="CREATIVE DIRECTOR">
+            <div class="calc__body">
+              <div class="calc__display">$0.00</div>
+              <div class="calc__keys">
+                <span class="calc__key">7</span><span class="calc__key">8</span><span class="calc__key">9</span><span class="calc__key">C</span>
+                <span class="calc__key">4</span><span class="calc__key">5</span><span class="calc__key">6</span><span class="calc__key">+</span>
+                <span class="calc__key">1</span><span class="calc__key">2</span><span class="calc__key">3</span><span class="calc__key">=</span>
+                <span class="calc__key calc__key--total">TOTAL</span>
+              </div>
+            </div>
+            <div class="calc__slot"></div>
+            <div class="receipt">
+              <div class="receipt__head">
+                <div class="receipt__brand">HARLOW &amp; CO.</div>
+                <div class="receipt__sub">HAIR SALON</div>
+                <div class="receipt__tier"></div>
+              </div>
+              <div class="receipt__rule"></div>
+              <div class="receipt__lines">
+                <div class="receipt__row" data-price="130"><span>Cut &amp; Blowout</span><span>$130</span></div>
+                <div class="receipt__row" data-price="110"><span>Silk Press</span><span>$110</span></div>
+                <div class="receipt__row" data-price="75"><span>Gloss Treatment</span><span>$75</span></div>
+                <div class="receipt__row" data-price="35"><span>Bang Trim</span><span>$35</span></div>
+                <div class="receipt__row" data-price="65"><span>Scalp Ritual</span><span>$65</span></div>
+              </div>
+              <div class="receipt__rule"></div>
+              <div class="receipt__row receipt__row--total" data-total-row><span>TOTAL</span><span>$415</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="sheet__end">
+      <p class="credits">Photography: havenhouse1, finistere, SReed99342, rsfashionphoto, Leanna’s Professional Touch &amp; stanislavliepa via Flickr.</p>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <a class="site-foot__mark" href="index.html">HARLOW <span>&amp;</span> CO.</a>
+    <nav class="site-foot__links" aria-label="App links">
+      <a href="web/customer.html">Book a chair</a>
+      <a href="web/admin.html">Admin console</a>
+    </nav>
+  </footer>
+
+  <script src="assets/lenis.min.js"></script>
+  <script src="main.js"></script>
+  <script src="web/api.js"></script>
+  <script>
+  (async () => {
+    const section = document.getElementById('team');
+    const grid = document.getElementById('team-grid');
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const initials = name => (name || '?').split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+    try {
+      const res = await window.HarlowAPI_FETCH('/api/shop');
+      if (!res.ok) throw new Error('Shop unavailable');
+      const stylists = (await res.json()).stylists || [];
+      if (!stylists.length) return;
+      grid.innerHTML = stylists.map(s => `
+        <article class="team__card">
+          <div class="team__photo">${s.photo
+            ? `<img src="${esc(s.photo)}" alt="${esc(s.name)}">`
+            : esc(initials(s.name))}</div>
+          <div class="team__tier">${esc(s.tier || 'STYLIST')}</div>
+          <h3 class="team__name">${esc(s.name)}</h3>
+          ${s.specialty ? `<p class="team__specialty">${esc(s.specialty)}</p>` : ''}
+          ${s.bio ? `<p class="team__bio">${esc(s.bio)}</p>` : ''}
+          <a class="team__link" href="web/customer.html?stylist=${s.id}">Book with ${esc(s.name.split(' ')[0])} →</a>
+        </article>`).join('');
+      section.hidden = false;
+    } catch { section.hidden = true; }
+  })();
+  </script>
+</body>
+</html>

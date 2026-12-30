@@ -1,0 +1,24 @@
+{
+  "merchant": {
+    "name": "HARLOW & CO.",
+    "phone": "",
+    "city": "Addis Ababa"
+  },
+  "admin": {
+    "username": "admin",
+    "password": "passwordadmin"
+  },
+  "telebirr": {
+    "mode": "test",
+    "app_id": "",
+    "merchant_id": "",
+    "secret_key": "",
+    "api_url": "https://api.ethiotelebirr.et/api/merchantpayment/v1"
+  },
+  "working_hours": {
+    "start": "09:00",
+    "end": "19:00",
+    "slot_minutes": 60
+  },
+  "stylist_password_default": "1234"
+}

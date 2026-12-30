@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book — Harlow &amp; Co.</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="topbar__mark" href="../index.html">HARLOW <span>&amp;</span> CO.</a>
+  <span class="topbar__role">Booking</span>
+  <nav class="topbar__nav" aria-label="Site navigation">
+    <a class="topbar__link is-on" href="customer.html">Book</a>
+    <a class="topbar__link" href="../index.html">Home</a>
+  </nav>
+  <span class="topbar__spacer"></span>
+  <a class="topbar__link" href="../index.html">← Back to site</a>
+</header>
+
+<div class="app-hero app-hero--compact" style="background-image:url('../assets/hero-chair.jpg')">
+  <div class="app-hero__inner">
+    <span class="app-hero__kicker">Reservations · Harlow &amp; Co.</span>
+    <h1>Book your <em>chair.</em></h1>
+    <p>Pick a service and a time, pay with Telebirr, and get your booking QR pass.</p>
+  </div>
+</div>
+
+<main class="wrap" style="max-width:960px">
+  <div class="steps" id="steps" style="margin-top:28px">
+    <span class="step-pill is-active" data-step="1">Your details</span>
+    <span class="step-pill" data-step="2">Service</span>
+    <span class="step-pill" data-step="3">Time</span>
+    <span class="step-pill" data-step="4">Payment</span>
+  </div>
+
+  <!-- STEP 1 ------------------------------------------------------------->
+  <section class="card" data-panel="1">
+    <div class="card__label">Your details</div>
+    <div class="form-row">
+      <label class="field"><span>Full name</span><input type="text" id="f-name" placeholder="Selamawit Girma" autocomplete="name"></label>
+      <label class="field"><span>Phone number</span><input type="tel" id="f-phone" placeholder="0911 22 33 44" autocomplete="tel"></label>
+    </div>
+    <label class="field"><span>Email (optional)</span><input type="email" id="f-email" placeholder="you@example.com" autocomplete="email"></label>
+    <label class="field"><span>Notes for your stylist (optional)</span><textarea id="f-notes" rows="3" placeholder="Anything we should know — hair history, inspiration, timing…"></textarea></label>
+    <div class="btn-row" style="justify-content:flex-end">
+      <button class="btn" data-go="2">Continue →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 ------------------------------------------------------------->
+  <section class="card" data-panel="2" hidden>
+    <div class="card__label">Choose your stylist tier</div>
+    <div class="choice-grid" id="tier-grid"></div>
+
+    <div class="card__label" style="margin-top:26px">Services</div>
+    <div class="svc-list" id="svc-list"></div>
+
+    <div class="total-bar">
+      <div>
+        <div class="total-bar__label">Total due</div>
+        <div class="total-bar__value" id="t-amount">ETB 0</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn--ghost" data-go="1">← Back</button>
+        <button class="btn" data-go="3">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 ------------------------------------------------------------->
+  <section class="card" data-panel="3" hidden>
+    <div class="card__label">When would you like to come in?</div>
+    <label class="field" style="max-width:280px"><span>Date</span><input type="date" id="f-date"></label>
+    <div class="card__label" style="margin-top:24px">Choose your stylist</div>
+    <div class="stylist-grid" id="stylist-grid"></div>
+    <div class="card__label" style="margin-top:26px">Available times</div>
+    <div class="slots" id="slot-grid"><div class="empty">Pick a date to see open times.</div></div>
+    <div class="btn-row" style="justify-content:flex-end;margin-top:22px">
+      <button class="btn btn--ghost" data-go="2">← Back</button>
+      <button class="btn" data-go="4">Continue →</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 ------------------------------------------------------------->
+  <section class="card" data-panel="4" hidden>
+    <div class="card__label">Pay with Telebirr</div>
+    <div class="alert alert--warn" id="telebirr-caveat" hidden></div>
+    <div class="telebirr">
+      <div class="telebirr__head">
+        <div class="telebirr__brand">Telebirr<small>Mobile money</small></div>
+        <div class="telebirr__merchant" id="t-merchant">HARLOW &amp; CO.<br>Addis Ababa</div>
+      </div>
+      <div class="telebirr__body">
+        <div class="telebirr__amount">
+          <span>Amount to pay</span><b id="t-pay">ETB 0</b>
+        </div>
+        <ol class="pay-steps">
+          <li>Dial <b>*127#</b> (or open the Telebirr app) and choose <b>Send Money</b>.</li>
+          <li>Pay <b id="t-pay2">ETB 0</b> to merchant <b id="t-merchant-phone">Not configured</b> — reference <b id="t-ref-wait">HRL-…</b>.</li>
+          <li>Save the confirmation screenshot, then attach it below with the transaction ID. We’ll issue your booking QR pass once it’s checked.</li>
+        </ol>
+
+        <div class="form-row">
+          <label class="field"><span>Telebirr transaction ID</span><input type="text" id="f-trx" placeholder="e.g. 2509123456789012345" inputmode="numeric"></label>
+          <label class="field"><span>Payer phone (the Telebirr number)</span><input type="tel" id="f-payer" placeholder="0911 22 33 44"></label>
+        </div>
+
+        <label class="file-drop" for="f-receipt">
+          <input type="file" id="f-receipt" accept="image/png,image/jpeg,image/webp">
+          <span class="file-drop__ico">[ + ]</span>
+          <span>
+            <b style="color:var(--ink)">Attach the Telebirr receipt</b><br>
+            <span class="hint" id="file-label">PNG, JPEG or WebP — screenshot of the confirmation screen.</span>
+          </span>
+        </label>
+        <div class="receipt-preview" id="preview" hidden><img id="preview-img" alt="Receipt preview"></div>
+
+        <div class="btn-row" style="justify-content:flex-end;margin-top:22px">
+          <button class="btn btn--ghost" data-go="3">← Back</button>
+          <button class="btn btn--brass" id="pay-btn">Submit payment</button>
+        </div>
+        <p class="hint" id="pay-status" style="text-align:right"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT ------------------------------------------------------------>
+  <section class="card" data-panel="5" hidden>
+    <div id="verdict-host"></div>
+    <div class="pass" id="pass-box" hidden>
+      <div class="pass__qr"><canvas id="cust-qr" width="186" height="186" aria-label="Customer booking pass QR code"></canvas></div>
+      <div class="pass__meta">
+        <div class="card__label" style="margin-bottom:8px">Your booking pass</div>
+        <h3>Show this QR at the salon</h3>
+        <p class="hint" style="margin:8px 0 0">Your stylist scans it to verify your booking and payment status on arrival. The QR stays the same even if a pending receipt is later approved.</p>
+        <div class="qr-code" id="cust-pass-code"></div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn btn--ghost btn--sm" id="copy-pass">Copy code</button>
+          <button class="btn btn--sm" id="save-pass">Save QR image</button>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:22px">
+      <a class="btn btn--ghost" href="customer.html">Book another appointment</a>
+      <a class="btn" href="../index.html">Back to site</a>
+    </div>
+  </section>
+
+  <details class="details details--card" id="lookup-details">
+    <summary>Already have a booking? Get your QR pass</summary>
+    <div class="details__body">
+      <p class="hint" style="margin:0 0 14px">Enter your booking reference to check its status and bring up your pass again.</p>
+      <div class="btn-row" style="align-items:flex-end">
+        <label class="field" style="flex:1;min-width:220px;margin:0"><span>Booking reference</span><input type="text" id="lookup-ref" placeholder="HRL-20270102-0003"></label>
+        <button class="btn" id="lookup-btn">Get my pass</button>
+      </div>
+      <div id="lookup-out"></div>
+    </div>
+  </details>
+</main>
+
+<footer class="app-foot">
+  <a href="../index.html">Harlow &amp; Co. home</a><span>·</span><a href="customer.html">Book again</a>
+</footer>
+<div id="toast"></div>
+
+<script src="api.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const money = n => 'ETB ' + Number(n).toLocaleString('en-US');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const initials = name => (name || '?').split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+const avatarHTML = (s, cls = '', fallback) => `<div class="avatar ${cls}">${s && s.photo
+  ? `<img src="${esc(s.photo)}" alt="${esc(s.name)}">`
+  : esc(fallback || initials(s && s.name || '?'))}</div>`;
+
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('is-on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('is-on'), 3400);
+}
+async function api(path, body) {
+  const res = await HarlowAPI_FETCH(path, body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+  return data;
+}
+
+const state = { shop: null, tier: null, services: new Set(), date: null, time: null, stylist: 'any', booking: null, image: null };
+
+/* ---------------------------------------------------------------- steps */
+function showStep(step) {
+  $$('[data-panel]').forEach(p => p.hidden = +p.dataset.panel !== step);
+  $$('.step-pill').forEach(p => {
+    const n = +p.dataset.step;
+    p.classList.toggle('is-active', n === step);
+    p.classList.toggle('is-done', n < step);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goto(step) {
+  if (step === 2 && !$('#f-name').value.trim()) return toast('Please enter your name first.');
+  if (step === 2 && $('#f-phone').value.replace(/\D/g, '').length < 9) return toast('Please enter a valid phone number.');
+  if (step === 3 && !state.tier) return toast('Choose a stylist tier.');
+  if (step === 3 && !state.services.size) return toast('Choose at least one service.');
+  if (step === 4) {
+    if (!state.date) return toast('Pick a date.');
+    if (!state.time) return toast('Pick a time slot.');
+    return createBooking();
+  }
+  showStep(step);
+}
+$$('[data-go]').forEach(b => b.addEventListener('click', () => goto(+b.dataset.go)));
+
+/* ---------------------------------------------------------------- shop */
+function priceOf(tierId, svcId) {
+  const row = state.shop.prices.find(p => p.tier_id === tierId && p.service_id === svcId);
+  return row ? row.amount : 0;
+}
+function total() {
+  let sum = 0;
+  state.services.forEach(id => sum += priceOf(state.tier, id));
+  return sum;
+}
+function renderTotals() {
+  const t = total();
+  $('#t-amount').textContent = money(t);
+  $('#t-pay').textContent = money(t);
+  $('#t-pay2').textContent = money(t);
+}
+function renderTiers() {
+  $('#tier-grid').innerHTML = state.shop.tiers.map(t => {
+    const min = Math.min(...state.shop.services.map(s => priceOf(t.id, s.id)));
+    return `<label class="choice ${state.tier === t.id ? 'is-on' : ''}" data-tier="${t.id}">
+      <input type="radio" name="tier" ${state.tier === t.id ? 'checked' : ''}>
+      <div class="choice__name">${t.name}</div>
+      <div class="choice__meta">Every service with this tier's seniority</div>
+      <div class="choice__price">from ${money(min)}</div>
+    </label>`;
+  }).join('');
+  $$('#tier-grid .choice').forEach(el => el.addEventListener('click', () => {
+    state.tier = +el.dataset.tier;
+    if (state.stylist !== 'any' && !tierStylists().some(s => String(s.id) === String(state.stylist))) state.stylist = 'any';
+    renderStylists(); renderTiers(); renderServices(); renderTotals(); loadSlots();
+  }));
+}
+function tierStylists() {
+  return (state.shop.stylists || []).filter(s => s.tier_id === state.tier);
+}
+function renderStylists() {
+  const list = tierStylists();
+  const cards = [
+    `<button type="button" class="stylist-card ${state.stylist === 'any' ? 'is-on' : ''}" data-stylist="any">
+      ${avatarHTML(null, '', 'ANY')}
+      <span class="stylist-card__body">
+        <span class="stylist-card__name">First available</span>
+        <span class="stylist-card__tier">${esc(state.shop.tiers.find(t => t.id === state.tier)?.name || '')}</span>
+        <span class="stylist-card__meta">We’ll match you with the first open chair in this tier.</span>
+      </span>
+      <span class="stylist-card__check">✓</span>
+    </button>`,
+    ...list.map(s => `<button type="button" class="stylist-card ${String(state.stylist) === String(s.id) ? 'is-on' : ''}" data-stylist="${s.id}">
+      ${avatarHTML(s)}
+      <span class="stylist-card__body">
+        <span class="stylist-card__name">${esc(s.name)}</span>
+        <span class="stylist-card__tier">${esc(s.tier || '')}</span>
+        ${s.specialty || s.bio ? `<span class="stylist-card__meta">${esc(s.specialty || s.bio)}</span>` : ''}
+      </span>
+      <span class="stylist-card__check">✓</span>
+    </button>`),
+  ];
+  $('#stylist-grid').innerHTML = cards.join('');
+  $$('#stylist-grid .stylist-card').forEach(el => el.onclick = () => {
+    state.stylist = el.dataset.stylist;
+    renderStylists();
+    loadSlots();
+  });
+}
+function renderServices() {
+  if (!state.tier) { $('#svc-list').innerHTML = '<div class="empty">Pick a tier to see prices.</div>'; return; }
+  $('#svc-list').innerHTML = state.shop.services.map(s => `
+    <label class="svc ${state.services.has(s.id) ? 'is-on' : ''}">
+      <span style="display:flex;align-items:center;gap:12px">
+        <input type="checkbox" data-svc="${s.id}" ${state.services.has(s.id) ? 'checked' : ''}>
+        <span class="svc__name">${s.name}<br><span class="hint">${s.duration_min} min</span></span>
+      </span>
+      <span class="svc__price">${money(priceOf(state.tier, s.id))}</span>
+    </label>`).join('');
+  $$('#svc-list input').forEach(cb => cb.addEventListener('change', () => {
+    const id = +cb.dataset.svc;
+    cb.checked ? state.services.add(id) : state.services.delete(id);
+    cb.closest('.svc').classList.toggle('is-on', cb.checked);
+    renderTotals(); loadSlots();
+  }));
+}
+async function loadSlots() {
+  const grid = $('#slot-grid');
+  if (!state.date) return;
+  grid.innerHTML = '<div class="empty">Checking availability…</div>';
+  try {
+    const duration = state.shop.services
+      .filter(s => state.services.has(s.id))
+      .reduce((sum, s) => sum + s.duration_min, 0) || 60;
+    const data = await api(`/api/slots?date=${state.date}&stylist_id=${state.stylist}&tier_id=${state.tier}&duration=${duration}`);
+    state.time = null;
+    if (data.slots.length) {
+      grid.innerHTML = data.slots.map(t => `<button class="slot" data-t="${t}">${t}</button>`).join('');
+    } else {
+      const next = data.next_date
+        ? ` <button type="button" class="btn btn--sm btn--ghost" id="next-day">Try ${data.next_date}</button>`
+        : '';
+      grid.innerHTML = `<div class="empty">No open times on that day.${next}</div>`;
+      const jump = $('#next-day');
+      if (jump) jump.onclick = () => {
+        $('#f-date').value = data.next_date;
+        state.date = data.next_date;
+        loadSlots();
+      };
+    }
+    $$('.slot', grid).forEach(b => b.addEventListener('click', () => {
+      $$('.slot', grid).forEach(x => x.classList.remove('is-on'));
+      b.classList.add('is-on'); state.time = b.dataset.t;
+    }));
+  } catch (e) { grid.innerHTML = `<div class="empty">${e.message}</div>`; }
+}
+
+/* ---------------------------------------------------------------- booking */
+async function createBooking() {
+  const cont = $('[data-panel="3"] [data-go="4"]');
+  const btn = $('[data-panel="4"] .btn--brass');
+  if (state.booking && state.booking.date === state.date && state.booking.time === state.time &&
+      state.booking.tier_id === state.tier &&
+      [...state.services].every(id => state.booking.service_ids.includes(id)) &&
+      state.booking.service_ids.length === state.services.size) {
+    showStep(4);
+    return;
+  }
+  cont.disabled = true;
+  btn.disabled = true; btn.textContent = 'Reserving your slot…';
+  try {
+    const b = await api('/api/bookings', {
+      name: $('#f-name').value.trim(),
+      phone: $('#f-phone').value.trim(),
+      email: $('#f-email').value.trim(),
+      notes: $('#f-notes').value.trim(),
+      date: state.date, time: state.time, tier_id: state.tier,
+      service_ids: [...state.services], stylist_id: state.stylist,
+    });
+    state.booking = { ...b, tier_id: state.tier, service_ids: [...state.services] };
+    $('#t-ref-wait').textContent = b.ref;
+    $('#f-payer').value = $('#f-phone').value.trim();
+    $('#t-merchant').innerHTML = `${b.merchant.name}<br>${b.merchant.city}`;
+    $('#t-merchant-phone').textContent = b.merchant.phone || 'NOT CONFIGURED';
+    showStep(4);
+    toast(`Slot held — reference ${b.ref}. Pay with Telebirr to confirm.`);
+  } catch (e) {
+    toast(e.message); loadSlots();
+  } finally {
+    cont.disabled = false;
+    btn.disabled = false; btn.textContent = 'Submit payment';
+  }
+}
+
+/* ---------------------------------------------------------------- payment */
+$('#f-receipt').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { toast('Image is too large (max 8 MB).'); e.target.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.image = reader.result;
+    $('#preview-img').src = reader.result;
+    $('#preview').hidden = false;
+    $('#file-label').textContent = file.name;
+  };
+  reader.readAsDataURL(file);
+});
+
+$('#pay-btn').addEventListener('click', async () => {
+  const trx = $('#f-trx').value.trim();
+  const payer = $('#f-payer').value.trim();
+  if (!state.booking) return toast('Create the booking first.');
+  if (trx.replace(/\D/g, '').length < 10) return toast('Enter the Telebirr transaction ID (at least 10 digits).');
+  if (payer.replace(/\D/g, '').length < 9) return toast('Enter the payer phone number.');
+  if (!state.image) return toast('Attach the Telebirr receipt screenshot.');
+
+  const btn = $('#pay-btn');
+  btn.disabled = true; btn.textContent = 'Verifying receipt…';
+  $('#pay-status').textContent = 'Checking transaction, amount, receipt image and OCR…';
+  try {
+    const res = await api('/api/payments', {
+      booking_id: state.booking.booking_id, trx_id: trx, payer_phone: payer, image: state.image,
+    });
+    renderVerdict(res);
+  } catch (e) {
+    toast(e.message);
+    $('#pay-status').textContent = e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Submit payment';
+  }
+});
+
+function renderVerdict(res) {
+  const kind = res.verdict === 'verified' ? 'ok' : res.verdict === 'review' ? 'warn' : 'bad';
+  const title = res.verdict === 'verified' ? 'Payment verified — you’re booked'
+    : res.verdict === 'review' ? 'Receipt received — pending review'
+    : 'Receipt rejected';
+  const copy = res.verdict === 'verified'
+    ? `Your Telebirr payment of ${money(res.amount)} was verified automatically and your appointment is confirmed.`
+    : res.verdict === 'review'
+      ? `We could not auto-confirm everything. An admin will check your receipt and confirm reference ${res.ref} shortly — keep the screenshot.`
+      : `${res.message} If you believe this is a mistake, contact the salon with your Telebirr confirmation.`;
+
+  const stylistName = res.stylist || (state.booking && state.booking.stylist);
+  const stylistInfo = state.shop.stylists.find(s => s.name === stylistName);
+  $('#verdict-host').innerHTML = `
+    <div class="verdict verdict--${kind}">
+      <div class="verdict__mark">${kind === 'ok' ? '✓' : kind === 'warn' ? '…' : '✕'}</div>
+      <h2>${title}</h2>
+      <p>${copy}</p>
+      <div class="ref">Reference ${res.ref} · ${money(res.amount)} · Status: ${res.status}</div>
+      ${stylistName ? `<div class="stylist-chip">${avatarHTML(stylistInfo)}<b>Your stylist: ${esc(stylistName)}</b>${stylistInfo && stylistInfo.specialty ? `<span>${esc(stylistInfo.specialty)}</span>` : ''}</div>` : ''}
+      <div class="checks">
+        ${res.checks.map(c => `
+          <div class="check check--${c.ok ? 'ok' : c.hard ? 'bad' : 'soft'}">
+            <span class="check__ico">${c.ok ? '✓' : c.hard ? '✕' : '!'}</span>
+            <span>
+              <span class="check__name">${c.name}</span><br>
+              <span class="check__detail">${c.detail || ''}</span>
+            </span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  const pass = res.pass || (state.booking && state.booking.pass);
+  const passBox = $('#pass-box');
+  if (pass && kind !== 'bad') {
+    passBox.hidden = false;
+    $('#cust-pass-code').textContent = pass;
+    HarlowQR($('#cust-qr'), pass);
+    $('#copy-pass').onclick = async () => {
+      try { await navigator.clipboard.writeText(pass); toast('Pass code copied.'); }
+      catch { toast(pass); }
+    };
+    $('#save-pass').onclick = () => {
+      const a = document.createElement('a');
+      a.download = `Harlow-pass-${res.ref}.png`;
+      a.href = $('#cust-qr').toDataURL('image/png');
+      a.click();
+    };
+  } else {
+    passBox.hidden = true;
+  }
+  $$('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== '5');
+  $$('.step-pill').forEach(p => { p.classList.remove('is-active'); p.classList.add('is-done'); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------------------------------------------------------------- pass lookup */
+$('#lookup-btn').onclick = async () => {
+  const ref = $('#lookup-ref').value.trim();
+  const out = $('#lookup-out');
+  if (!ref) return toast('Enter your booking reference.');
+  out.innerHTML = '<p class="hint">Looking up your booking…</p>';
+  try {
+    const b = await api('/api/pass?ref=' + encodeURIComponent(ref));
+    const ok = ['confirmed', 'completed'].includes(b.status);
+    const statusBadge = `<span class="badge ${ok ? 'badge--ok' : b.status === 'review' || b.status === 'awaiting_receipt' ? 'badge--warn' : 'badge--bad'}">${b.status.replace('_', ' ')}</span>`;
+    if (!ok && !['review', 'awaiting_receipt'].includes(b.status)) {
+      out.innerHTML = `<div class="alert alert--bad" style="margin-top:16px;margin-bottom:0">Reference ${b.ref} · ${statusBadge} — this booking cannot be used for a visit.</div>`;
+      return;
+    }
+    const info = (state.shop.stylists || []).find(s => s.name === b.stylist);
+    out.innerHTML = `<div class="pass" style="margin-top:18px">
+      <div class="pass__qr"><canvas id="lookup-qr" width="186" height="186" aria-label="Booking pass QR"></canvas></div>
+      <div class="pass__meta">
+        <div class="card__label" style="margin-bottom:8px">Booking pass · ${statusBadge}</div>
+        <h3>${b.ref}</h3>
+        <p class="hint" style="margin:8px 0 0">${b.date} at ${b.time} · ${money(b.total)}</p>
+        ${b.stylist ? `<div class="stylist-chip">${avatarHTML(info)}<b>${esc(b.stylist)}</b>${info && info.specialty ? `<span>${esc(info.specialty)}</span>` : ''}</div>` : ''}
+        <div class="qr-code" id="lookup-code"></div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn btn--ghost btn--sm" id="lookup-copy">Copy code</button>
+          <button class="btn btn--sm" id="lookup-save">Save QR image</button>
+        </div>
+      </div>
+    </div>`;
+    $('#lookup-code').textContent = b.pass;
+    HarlowQR($('#lookup-qr'), b.pass);
+    $('#lookup-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(b.pass); toast('Pass code copied.'); }
+      catch { toast(b.pass); }
+    };
+    $('#lookup-save').onclick = () => {
+      const a = document.createElement('a');
+      a.download = `Harlow-pass-${b.ref}.png`;
+      a.href = $('#lookup-qr').toDataURL('image/png');
+      a.click();
+    };
+  } catch (e) { out.innerHTML = `<div class="alert alert--bad" style="margin-top:16px;margin-bottom:0">${e.message}</div>`; }
+};
+$('#lookup-ref').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lookup-btn').click(); });
+
+/* ---------------------------------------------------------------- init */
+(async function init() {
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  $('#f-date').value = d.toISOString().slice(0, 10);
+  $('#f-date').min = new Date().toISOString().slice(0, 10);
+  state.date = $('#f-date').value;
+
+  try {
+    state.shop = await api('/api/shop');
+  } catch (err) {
+    const off = document.createElement('div');
+    off.className = 'alert alert--bad';
+    off.textContent = 'Booking backend is offline — start python3 server.py 8001 and open http://127.0.0.1:8001 to make a booking. ' + err.message;
+    $('main').prepend(off);
+    return;
+  }
+  state.tier = state.shop.tiers[0].id;
+  const wanted = new URLSearchParams(location.search).get('stylist');
+  const picked = (state.shop.stylists || []).find(s => String(s.id) === String(wanted));
+  if (picked && state.shop.tiers.some(t => t.id === picked.tier_id)) {
+    state.tier = picked.tier_id;
+    state.stylist = picked.id;
+  }
+  $('#t-merchant').innerHTML = `${state.shop.merchant.name}<br>${state.shop.merchant.city}`;
+  $('#t-merchant-phone').textContent = state.shop.merchant.phone || 'NOT CONFIGURED';
+  const caveats = [];
+  if (!state.shop.merchant.phone) caveats.push('The salon Telebirr merchant number is not configured. Do not send money until the salon provides its confirmed number.');
+  if (!state.shop.telebirr_ready) caveats.push(state.shop.telebirr_mode === 'live'
+    ? 'Live Telebirr verification is selected but its merchant API credentials are incomplete. Payments cannot be auto-confirmed.'
+    : 'Test mode checks receipt format and visible OCR only; it does not contact Telebirr. Matching receipts remain pending admin review.');
+  $('#telebirr-caveat').textContent = caveats.join(' ');
+  $('#telebirr-caveat').hidden = caveats.length === 0;
+  renderTiers(); renderStylists(); renderServices(); renderTotals(); loadSlots();
+
+  $('#f-date').addEventListener('change', e => { state.date = e.target.value; loadSlots(); });
+})();
+</script>
+</body>
+</html>
